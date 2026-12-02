@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>FE・BE 比較と Java / Tomcat / Swagger からの移行観点</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(224, 78%, 25%);
+	--accent2: hsl(224, 58%, 55%);
+	--soft: hsl(224, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(168, 78%, 25%);
+	--accent2: hsl(168, 58%, 55%);
+	--soft: hsl(168, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(112, 78%, 25%);
+	--accent2: hsl(112, 58%, 55%);
+	--soft: hsl(112, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(56, 78%, 25%);
+	--accent2: hsl(56, 58%, 55%);
+	--soft: hsl(56, 28%, 95%);
+}
+.ch06 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+section h3 {
+	margin: 20px 0 8px;
+	padding-bottom: 3px;
+	font-size: 1.05em;
+	display: inline-block;
+	border-bottom: 2px dotted var(--accent2, #2f5fbf);
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.callout {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border-left: 6px solid var(--accent, #12224d);
+	border-radius: 0 8px 8px 0;
+	background: #f2f5fb;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+.callout p {
+	margin: 0;
+}
+.callout strong {
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.badge {
+	display: inline-block;
+	padding: 2px 9px;
+	border-radius: 999px;
+	font-size: 0.85em;
+	font-weight: 700;
+	color: #ffffff;
+	background: #12224d;
+	white-space: nowrap;
+}
+.b-ok {
+	background: #1d7a3c;
+	background: linear-gradient(100deg, #1d7a3c, #45b56c);
+	color: #ffffff;
+}
+.b-warn {
+	background: #b8620a;
+	background: linear-gradient(100deg, #b8620a, #f0a548);
+	color: #ffffff;
+}
+.b-ng {
+	background: #a51f22;
+	background: linear-gradient(100deg, #a51f22, #e05a5c);
+	color: #ffffff;
+}
+.b-none {
+	background: #5a6472;
+	background: linear-gradient(100deg, #5a6472, #97a1ae);
+	color: #ffffff;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>FE・BE 比較と Java / Tomcat / Swagger からの移行観点</h1>
+		<p class="lead">チームのスキル構成 (TS＋React 2016〜・react-bootstrap・Java/Tomcat/Swagger 経験) と HMR 開発要件を踏まえ、FE・BE 候補と Tomcat からの移行ポイントを整理する。</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../../README.html" aria-label="README へ戻る">⌂</a></p>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">追加されたチーム前提と移行背景</a></li>
+			<li class="ch02"><a href="#ch02">FE フレームワークと UI ライブラリの比較</a></li>
+			<li class="ch03"><a href="#ch03">BE フレームワーク比較と OpenAPI 中心設計</a></li>
+			<li class="ch04"><a href="#ch04">Hono vs Fastify の詳細比較</a></li>
+			<li class="ch05"><a href="#ch05">Tomcat (Java) からの移行で押さえるべき違い</a></li>
+			<li class="ch06"><a href="#ch06">現時点の推奨スタックと次の検証テーマ</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>追加されたチーム前提と移行背景</h1>
+		<p><a href="r261202-03-oracle-pg-sqlite対応orm選定.html">Oracle・PostgreSQL・SQLite3 対応 ORM 選定</a>までに固まった条件 (閉域・複数拠点・同時利用者 2,000〜10,000 人・SSR 不要・3 DB 切替・SQL 経験者多数) に加え、チームと開発環境の前提が明確になった。</p>
+		<ul>
+			<li><strong>FE 経験:</strong> TypeScript ＋ React 経験者 (2016 年〜) が多く、過去は <code>react-bootstrap</code> を使用していた</li>
+			<li><strong>他 FE 枠への温度感:</strong> Angular 経験者は Angular を嫌っている。Vue は経験者が少ない</li>
+			<li><strong>FE 開発体験:</strong> ソースを修正しながら <strong>HMR (Hot Module Replacement)</strong> で快適に開発したい</li>
+			<li><strong>BE 背景:</strong> 従来は <strong>Java ＋ Tomcat ＋ Swagger (OpenAPI)</strong> で開発しており、TS / JS の BE 経験は少ないが、今後そちらへ切り替えていく</li>
+		</ul>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>FE フレームワークと UI ライブラリの比較</h1>
+
+		<h2>FE フレームワーク比較</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th>HMR / 開発体験</th>
+						<th>チーム適性・業務アプリ適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">React 19 ＋ Vite (TypeScript)</td>
+						<td class="nowrap"><span class="badge b-ok">本命</span></td>
+						<td>Vite ＋ React Fast Refresh による高速 HMR</td>
+						<td>2016〜の TS＋React 経験者が多く即戦力。業務アプリ向け UI 部品・テーブル・フォーム資産が最大</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Vue 3 ＋ Vite (TypeScript)</td>
+						<td class="nowrap"><span class="badge b-none">参考</span></td>
+						<td>良好 (Vite HMR)</td>
+						<td>経験者が少なく、既存の React 知見を捨てて乗り換える理由がない</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Angular</td>
+						<td class="nowrap"><span class="badge b-ng">除外</span></td>
+						<td>React＋Vite より重い</td>
+						<td>経験者から不評であり、採用する理由がない</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Svelte 5 ＋ Vite</td>
+						<td class="nowrap"><span class="badge b-none">参考</span></td>
+						<td>良好</td>
+						<td>軽量だが、チーム経験と大規模業務 UI 部品の厚みで React に譲る</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<p>FE フレームワークは <strong>React ＋ TypeScript ＋ Vite</strong> でほぼ確定となる。</p>
+
+		<h2>React 前提での UI ライブラリ比較 (<code>react-bootstrap</code> 経験者向け)</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th>特徴と移行のしやすさ</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">MUI (Material UI) ＋ MUI X DataGrid</td>
+						<td class="nowrap"><span class="badge b-ok">本命 A</span></td>
+						<td>コンポーネントを並べる開発感が <code>react-bootstrap</code> に近く馴染みやすい。日付ピッカー・ダイアログ・業務データグリッドが充実 (高度なピン留め・複数列ソート・Excel エクスポート等は MUI X Pro / Premium 有償ライセンス範囲になる点に注意)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Ant Design (antd)</td>
+						<td class="nowrap"><span class="badge b-ok">本命 B</span></td>
+						<td>業務管理画面に特化 (検索条件フォーム・高機能テーブル・ツリー・ツリーセレクト等が標準装備)。統一デザインで速く作れる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">shadcn/ui ＋ Tailwind CSS ＋ TanStack Table</td>
+						<td class="nowrap"><span class="badge b-none">対抗</span></td>
+						<td>UI コードを自プロジェクトに同梱するため長期保守・カスタマイズに強い。ただし Tailwind 記法への慣れが必要</td>
+					</tr>
+					<tr>
+						<td class="nowrap">React-Bootstrap (継続)</td>
+						<td class="nowrap"><span class="badge b-none">参考</span></td>
+						<td>既存経験がそのまま活きるが、高機能テーブルや日付ピッカー等の業務部品が不足し、別ライブラリ追加が必要になる</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<ul>
+			<li><strong>React 周辺の定番セット:</strong> ルーティングは <strong>React Router (SPA モード)</strong> (過去経験者に最も馴染みやすい) または <strong>TanStack Router</strong> (完全型安全)、API キャッシュは <strong>TanStack Query</strong>、フォームは <strong>React Hook Form ＋ Zod</strong>。</li>
+		</ul>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>BE フレームワーク比較と OpenAPI 中心設計</h1>
+
+		<h2>API 契約は OpenAPI (Swagger) 中心に統一</h2>
+		<p>Java BE で Swagger 経験者が多い強みを活かし、TS 独自 RPC (tRPC / Hono RPC) ではなく <strong>OpenAPI (Swagger) を中心に据える</strong>のが最も移行しやすい。</p>
+		<ul>
+			<li>BE 側で <strong>Zod スキーマからバリデーション・型推論・OpenAPI 仕様・Swagger UI を同時生成</strong>し、仕様と実装の乖離を防ぐ</li>
+			<li>FE (React) 側では <code>openapi-typescript</code> ＋ <code>openapi-fetch</code> 等で OpenAPI から型安全クライアントを自動生成し、<strong>Swagger 開発体験のまま FE〜BE 間の型安全を両立</strong>する</li>
+			<li>既存の Java / Tomcat システムやバッチと連携する際も、OpenAPI 仕様書がそのまま共通言語になる</li>
+		</ul>
+
+		<h2>BE フレームワーク比較</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th class="nowrap">Node / Bun</th>
+						<th>特徴とチーム適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Hono (<code>@hono/zod-openapi</code>)</td>
+						<td class="nowrap"><span class="badge b-ok">本命 A</span></td>
+						<td class="nowrap">両対応 (Node はアダプタ経由)</td>
+						<td>依存が極端に少なく閉域持ち込みが最軽。コードが簡潔で TS BE 入門の負荷が低い。大規模時はレイヤ規約とログ (Pino 等) を最初に薄く決める</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (<code>@fastify/swagger</code> ＋ Zod / TypeBox)</td>
+						<td class="nowrap"><span class="badge b-ok">本命 B</span></td>
+						<td class="nowrap">Node.js 軸</td>
+						<td>構造化ログ (Pino)・Swagger・バリデーション・プラグイン隔離・ライフサイクルフックが充実し、大規模業務 API の実績が厚い (Zod 連携にはコミュニティ製 <code>fastify-type-provider-zod</code>、公式統一なら <code>@fastify/type-provider-typebox</code> を使用)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Express (v5)</td>
+						<td class="nowrap"><span class="badge b-none">対抗</span></td>
+						<td class="nowrap">Node.js 軸</td>
+						<td>知名度は最も高いが、型安全・バリデーション・OpenAPI・構造化ログを自前で組み合わせる量が増える</td>
+					</tr>
+					<tr>
+						<td class="nowrap">NestJS</td>
+						<td class="nowrap"><span class="badge b-warn">非推奨寄り</span></td>
+						<td class="nowrap">Node.js 軸</td>
+						<td><strong>Angular 由来の設計 (Module / Decorator / DI)</strong> のため、Angular を嫌うメンバーに敬遠されやすい。依存パッケージも多く閉域管理が重い</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Elysia</td>
+						<td class="nowrap"><span class="badge b-ng">除外</span></td>
+						<td class="nowrap">Bun 専用</td>
+						<td>Node.js LTS へ退避できないため長期運用の業務アプリでは除外</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>Hono vs Fastify の詳細比較</h1>
+		<p>TS / JS の BE 経験が少ないチームが Java ＋ Tomcat から移行する視点で、本命 2 候補を比べる。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">観点</th>
+						<th>Hono (<code>@hono/zod-openapi</code>)</th>
+						<th>Fastify (<code>@fastify/swagger</code> ＋ <code>fastify-type-provider-zod</code> / TypeBox)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">学習・入門のしやすさ</td>
+						<td>Web 標準 API ベースでコードが非常に素直。最初の一歩が軽い</td>
+						<td>プラグインとライフサイクルフック (Java の Filter / Interceptor に近い) の概念を押さえる必要がある</td>
+					</tr>
+					<tr>
+						<td class="nowrap">本番基盤機能の揃い方</td>
+						<td>軽量な反面、構造化ログ (Pino 等)・エラー形式・ディレクトリ規約を雛形として最初に決める必要がある</td>
+						<td>構造化ログ (Pino)・Swagger UI・バリデーション・Graceful Shutdown など基盤プラグインの多くが公式で揃う (Zod 連携時はコミュニティ製 Type Provider を併用)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ランタイム柔軟性</td>
+						<td>Node.js LTS (<code>@hono/node-server</code>) と Bun の両方で同じアプリコードが動く</td>
+						<td>Node.js LTS に最適化 (Bun は補助扱い)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">選び方の目安</td>
+						<td>Node / Bun 両対応とシンプルさを重視し、最初に薄い社内テンプレート (<code>routes / services / repositories / errors</code>) を用意できる場合</td>
+						<td>Tomcat 並みに「サーバ基盤一式が公式で揃っている安心感」を重視し、本番 Node.js LTS 固定で堅実に運用したい場合</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>Tomcat (Java) からの移行で押さえるべき違い</h1>
+		<p>Java / Tomcat 経験者が Node.js / Bun BE へ切り替える際、アーキテクチャの違いから最初につまずきやすい 7 点を整理する。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">項目</th>
+						<th>Java / Tomcat</th>
+						<th>Node.js / Bun BE での設計ポイント</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">並列処理モデル</td>
+						<td>マルチスレッド (1 リクエスト＝1 スレッド)</td>
+						<td><strong>シングルスレッド・イベントループ (非同期 I/O)</strong>。巨大な帳票・CSV / Excel 生成などの重い CPU 処理をメインスレッドで同期実行すると全利用者が止まるため、Worker Threads や別プロセスへ逃がす</td>
+					</tr>
+					<tr>
+						<td class="nowrap">マルチコア活用</td>
+						<td>1 JVM プロセス内のスレッドプールで複数コアを使用</td>
+						<td>メインのイベントループが 1 スレッド (1 コア) で動作するため、2,000〜10,000 人規模では <strong>複数プロセス / 複数コンテナ ＋ リバースプロキシ (Nginx 等) による負荷分散</strong>が前提</td>
+					</tr>
+					<tr>
+						<td class="nowrap">デプロイ・常駐運用</td>
+						<td>1 つの Tomcat に複数 WAR を載せ、Tomcat サービスで常駐管理</td>
+						<td><strong>1 アプリ＝1 独立プロセス (または 1 コンテナ)</strong> として起動し、前段リバースプロキシで振り分ける。常駐・死活監視・Graceful Shutdown はコンテナ基盤／systemd／Windows サービス側で設計する</td>
+					</tr>
+					<tr>
+						<td class="nowrap">コンテキスト・トランザクション</td>
+						<td><code>ThreadLocal</code> で認証情報や相関 ID を伝播し、<code>@Transactional</code> で宣言的管理</td>
+						<td>非同期処理では <code>ThreadLocal</code> が使えないため、<code>AsyncLocalStorage</code> または引数の明示渡しを使う。トランザクションは Kysely / Knex の <code>transaction()</code> を Service / Repository 層で明示的に引き回す</td>
+					</tr>
+					<tr>
+						<td class="nowrap">セッション管理</td>
+						<td>JVM 内の <code>HttpSession</code> (または Tomcat クラスタ複製)</td>
+						<td>複数プロセス前提のためローカルメモリ内セッションは不可。社内 IdP (OIDC 等) ＋ Cookie セッションの共有ストア (Valkey / Redis または DB) で管理する</td>
+					</tr>
+					<tr>
+						<td class="nowrap">DB 接続プール</td>
+						<td>1 JVM 内で HikariCP 等を共有</td>
+						<td>プロセスごとに <code>pg.Pool</code> / <code>oracledb.createPool</code> を持つ。<strong>「プロセス数 × プール上限」</strong> が DB の最大接続数を超えないよう設計する (PostgreSQL では PgBouncer も有効)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">金額・高精度数値</td>
+						<td><code>BigDecimal</code> や 64bit <code>long</code> で精度を厳密に保持</td>
+						<td>JS の <code>number</code> は倍精度浮動小数点のため、Oracle <code>NUMBER</code> の金額計算や 16 桁超 ID で丸め誤差・桁落ちが起きる。文字列受け渡しや <code>decimal.js</code> 等の利用ルールを最初に決める</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="callout callout-important">
+			<p><strong>BE の開発時リロードと HMR:</strong> FE (Vite) はブラウザの状態を保ったまま反映する HMR だが、BE 側はファイル保存で自動再起動する <code>tsx watch</code> / <code>node --watch</code> / <code>bun --watch</code> を使う。Vite の開発プロキシ (<code>server.proxy</code>) で <code>/api</code> を BE へ転送すれば、ローカルでも本番と同じ同一オリジン構成で快適に開発できる。</p>
+		</div>
+	</section>
+
+	<section class="ch06" id="ch06">
+		<h1>現時点の推奨スタックと次の検証テーマ</h1>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">レイヤ</th>
+						<th>現時点の最有力候補</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">FE</td>
+						<td>Vite ＋ React 19 ＋ TypeScript (HMR 開発)、UI は MUI または Ant Design、状態管理は TanStack Query ＋ React Hook Form</td>
+					</tr>
+					<tr>
+						<td class="nowrap">API 契約</td>
+						<td>OpenAPI (Swagger UI) 中心 ＋ FE 側 <code>openapi-typescript</code> / <code>openapi-fetch</code> による型安全クライアント生成</td>
+					</tr>
+					<tr>
+						<td class="nowrap">BE</td>
+						<td>Hono (<code>@hono/zod-openapi</code>) または Fastify (<code>@fastify/swagger</code> ＋ <code>fastify-type-provider-zod</code> / TypeBox)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">認証・セッション</td>
+						<td>社内 IdP (OIDC 等) ＋ Cookie セッション共有ストア (Valkey / Redis または DB)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">データ層・DB</td>
+						<td>Kysely (第 1 候補) または Knex.js (第 2 候補) ＋ Oracle (<code>oracledb</code> Thin) / PostgreSQL (<code>pg</code>) / 開発用 SQLite3</td>
+					</tr>
+					<tr>
+						<td class="nowrap">本番ランタイム・配信</td>
+						<td>Node.js LTS (複数プロセス / コンテナ) ＋ リバースプロキシ (FE 静的配信・API 振り分け)</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>次に決める・検証するテーマ</h2>
+		<ol>
+			<li><strong>BE の最終選択 (Hono vs Fastify):</strong> 同じ Swagger 付き API を 2〜3 本書いて、TS BE 未経験者にとっての読みやすさ・雛形の作りやすさを比較する</li>
+			<li><strong>UI ライブラリの選定 (MUI vs Ant Design vs shadcn/ui):</strong> 業務画面で必要なグリッド・フォーム・帳票要件、商用ライセンス条件 (MUI X 等)、および React 19 対応状況を照合する</li>
+			<li><strong>最小 PoC の構築:</strong> Vite (React HMR) ＋ OpenAPI 型生成 ＋ Hono/Fastify ＋ Kysely/Knex (開発用 SQLite3 ドライバ候補の決定を含む SQLite3 / PostgreSQL / Oracle 切替) の最小テンプレートで動作検証する</li>
+		</ol>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../../README.html" aria-label="README へ戻る">⌂</a>
+</footer>
+</body>
+</html>

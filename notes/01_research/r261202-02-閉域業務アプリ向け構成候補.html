@@ -1,0 +1,562 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(224, 78%, 25%);
+	--accent2: hsl(224, 58%, 55%);
+	--soft: hsl(224, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(168, 78%, 25%);
+	--accent2: hsl(168, 58%, 55%);
+	--soft: hsl(168, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(112, 78%, 25%);
+	--accent2: hsl(112, 58%, 55%);
+	--soft: hsl(112, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(56, 78%, 25%);
+	--accent2: hsl(56, 58%, 55%);
+	--soft: hsl(56, 28%, 95%);
+}
+.ch06 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+section h3 {
+	margin: 20px 0 8px;
+	padding-bottom: 3px;
+	font-size: 1.05em;
+	display: inline-block;
+	border-bottom: 2px dotted var(--accent2, #2f5fbf);
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.callout {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border-left: 6px solid var(--accent, #12224d);
+	border-radius: 0 8px 8px 0;
+	background: #f2f5fb;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+.callout p {
+	margin: 0;
+}
+.callout strong {
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.badge {
+	display: inline-block;
+	padding: 2px 9px;
+	border-radius: 999px;
+	font-size: 0.85em;
+	font-weight: 700;
+	color: #ffffff;
+	background: #12224d;
+	white-space: nowrap;
+}
+.b-ok {
+	background: #1d7a3c;
+	background: linear-gradient(100deg, #1d7a3c, #45b56c);
+	color: #ffffff;
+}
+.b-warn {
+	background: #b8620a;
+	background: linear-gradient(100deg, #b8620a, #f0a548);
+	color: #ffffff;
+}
+.b-ng {
+	background: #a51f22;
+	background: linear-gradient(100deg, #a51f22, #e05a5c);
+	color: #ffffff;
+}
+.b-none {
+	background: #5a6472;
+	background: linear-gradient(100deg, #5a6472, #97a1ae);
+	color: #ffffff;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</h1>
+		<p class="lead">同時利用者 2,000〜10,000 人・SSR/SSG 不要・外部インターネット遮断 (複数拠点プライベート網あり) の業務 Web アプリに対する、Node.js / Bun 系の構成選択肢と推奨案を整理する。</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../../README.html" aria-label="README へ戻る">⌂</a></p>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">確定した前提条件</a></li>
+			<li class="ch02"><a href="#ch02">全体アーキテクチャの方向性</a></li>
+			<li class="ch03"><a href="#ch03">レイヤ別の選択肢比較</a></li>
+			<li class="ch04"><a href="#ch04">推奨する構成セット案</a></li>
+			<li class="ch05"><a href="#ch05">閉域・複数拠点ならではの設計ポイント</a></li>
+			<li class="ch06"><a href="#ch06">次に詰めるべき確認事項</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>確定した前提条件</h1>
+		<p><a href="r261202-01-fe-be-db選定の観点と進め方.html">選定の観点と進め方</a>で整理した前提項目のうち、現時点で確定した条件は次のとおり。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">項目</th>
+						<th>確定した条件</th>
+						<th>選定上の意味</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">アプリ種別</td>
+						<td>業務 Web アプリケーション</td>
+						<td>複雑な入力フォーム、一覧テーブル、権限制御、帳票・集計、長期保守性が重要になる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">同時利用者数</td>
+						<td>2,000 人〜10,000 人以内</td>
+						<td>朝夕ログイン集中・締め日スパイク・同時書き込みが発生。ステートレス水平スケールと RDB の同時制御が必要</td>
+					</tr>
+					<tr>
+						<td class="nowrap">SSR / SSG</td>
+						<td>不要</td>
+						<td>フルスタック SSR フレームワークの複雑さを避け、SPA (静的配信) ＋ API 構成に単純化できる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ネットワーク環境</td>
+						<td>オンプレミス、外部インターネット接続不可。複数拠点間のプライベートネットワーク (社内 WAN) は存在</td>
+						<td>外部 CDN・実行時バイナリ取得は不可。一方、社内 IdP・社内レジストリ連携や拠点間 RTT 対策が重要になる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">技術系</td>
+						<td>Node.js / Bun 系 (TypeScript)</td>
+						<td>本番の安定性 (Node.js LTS) と開発・検証の機動力 (Bun) の両立を意識して選定する</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>全体アーキテクチャの方向性</h1>
+		<p>上記の前提条件から、全体構成は <strong>「分離型: SPA (ビルド済み静的配信) ＋ ステートレス API サーバ ＋ PostgreSQL」</strong> を本命とする。</p>
+		<ul>
+			<li><strong>フルスタック SSR 枠 (Next.js / Nuxt / SvelteKit 等) を外す理由:</strong> SSR / SSG が不要な業務アプリでは、Server/Client 境界やキャッシュ規約、フレームワーク固有のアップグレード負荷を背負う割に利点が薄い。</li>
+			<li><strong>SQLite を本番 DB から外す理由:</strong> 同時利用者 2,000〜10,000 人規模では複数 BE インスタンスからの同時書き込みが前提となるため、単一ライター・ローカルファイル制約のある SQLite は不向き。オンプレの <strong>PostgreSQL</strong> (既存の社内標準 RDB がある場合はそちら) を軸にする。</li>
+			<li><strong>FE 静的配信の利点:</strong> Vite でビルドした静的アセット (<code>dist/</code>) をリバースプロキシ (Nginx / IIS 等) から長期キャッシュ付きで配信すれば、FE 側のスケール負荷と拠点間転送量を大きく抑えられる。</li>
+		</ul>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>レイヤ別の選択肢比較</h1>
+
+		<h2>フロントエンド (FE)</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th>特徴とこの条件での適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">React ＋ Vite (TypeScript)</td>
+						<td class="nowrap"><span class="badge b-ok">本命</span></td>
+						<td>業務アプリの中核となるデータグリッド (TanStack Table / AG Grid / MUI DataGrid)・フォーム (React Hook Form)・サーバ状態管理 (TanStack Query)・UI 部品群が最も厚く、人員確保と長期保守に強い。Vite で外部依存なしの静的ファイルへ完結ビルドできる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Vue 3 ＋ Vite (TypeScript)</td>
+						<td class="nowrap"><span class="badge b-warn">対抗</span></td>
+						<td>学習コストが低く、バックエンド中心の体制でも書き方を揃えやすい (PrimeVue / Vuetify 等)。静的ビルドの持ち込みやすさは React と同等</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Svelte 5 / Solid</td>
+						<td class="nowrap"><span class="badge b-none">参考</span></td>
+						<td>軽量で開発体験は良好だが、数千〜1 万人規模の業務アプリ向け大規模 UI 部品・保守人員の厚みでは React / Vue に一歩譲る</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>バックエンド (BE)</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th>特徴とこの条件での適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Hono (＋ Zod ＋ OpenAPI / RPC)</td>
+						<td class="nowrap"><span class="badge b-ok">本命 A</span></td>
+						<td>依存パッケージが極めて少なく、バンドルして閉域環境へ持ち込みやすい。Web 標準 API ベースで <strong>Node.js・Bun の両方でそのまま動作</strong>し、ランタイム切替リスクが最小</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify</td>
+						<td class="nowrap"><span class="badge b-ok">本命 B</span></td>
+						<td>Node.js 界隈で高性能・長期運用実績が豊富。JSON Schema によるバリデーション・高速シリアライズ、構造化ログ (Pino)、プラグイン分割が中〜大規模業務 API に向く</td>
+					</tr>
+					<tr>
+						<td class="nowrap">NestJS</td>
+						<td class="nowrap"><span class="badge b-warn">対抗</span></td>
+						<td>大規模チームや Java / C# 経験者が多く DI・モジュール規約を統一したい場合の選択肢。ただし依存数が多く、閉域持ち込みやアップグレードの負荷は Hono / Fastify より重い</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Elysia</td>
+						<td class="nowrap"><span class="badge b-ng">見送り</span></td>
+						<td>Bun 特化で高速だが、Node.js LTS へ退避できないため長期運用の業務アプリではリスクが高い</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>FE・BE 間の通信と型共有</h2>
+		<ul>
+			<li><strong>OpenAPI (スキーマ駆動 ＋ 型生成、例: <code>@hono/zod-openapi</code> ＋ <code>openapi-typescript</code>):</strong> 社内業務アプリは後からバッチ処理や他システム連携が増えやすいため、言語非依存の仕様書が残る OpenAPI が最も潰しが効く。</li>
+			<li><strong>Hono RPC (<code>hono/client</code>):</strong> 1 アプリ完結の TypeScript モノレポでコード生成を省き、変更を即座に型エラーで拾いたい場合に非常に高生産性。</li>
+		</ul>
+
+		<h2>DB・ORM・ドライバ (閉域環境で差が最も大きい領域)</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">評価</th>
+						<th>特徴と閉域・業務アプリでの適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Drizzle ORM</td>
+						<td class="nowrap"><span class="badge b-ok">本命 A</span></td>
+						<td><strong>純 JS/TS で実行時のバイナリダウンロードが不要</strong>。SQL に近い記述で発行クエリが予測しやすく、業務アプリの複雑な JOIN・集計・帳票・ロック制御 (<code>FOR UPDATE</code>) で詰まりにくい。スキーマ定義からマイグレーション (<code>drizzle-kit</code>) まで一気通貫</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Kysely</td>
+						<td class="nowrap"><span class="badge b-ok">本命 B</span></td>
+						<td>型安全クエリビルダに特化した純 JS/TS ライブラリ。既存 DB や手書き SQL マイグレーションと組み合わせて SQL を完全に制御したい場合に極めて堅実</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Prisma</td>
+						<td class="nowrap"><span class="badge b-warn">要注意</span></td>
+						<td>CRUD 開発は速いが、構成によって<strong>エンジンバイナリの取得や OS / アーキテクチャ差の解決が閉域持ち込み時に手間になりやすい</strong>。複雑な集計やロック制御でも生 SQL への退避が増えがち</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="callout callout-important">
+			<p><strong>DB ドライバの選定方針:</strong> ネイティブ C++ アドオン (<code>node-gyp</code> 依存) を避け、純 JS/TS の <code>pg</code> (node-postgres) または <code>postgres</code> (Postgres.js) を選ぶと、開発機 (Windows) と本番機 (Linux 等) の OS 差による閉域持ち込み事故を防げる。</p>
+		</div>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>推奨する構成セット案</h1>
+		<p>現時点の条件に最も適合する構成セットを 2 案 (およびチーム事情による差し替え枠) に絞る。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">案</th>
+						<th>構成スタック</th>
+						<th>向いている方針</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">案 A (第 1 候補)</td>
+						<td>Vite ＋ React ＋ TanStack Query / Table ＋ <strong>Hono</strong> (Zod ＋ OpenAPI / RPC) ＋ <strong>Drizzle ORM</strong> ＋ <code>pg</code> / <code>postgres</code> ＋ PostgreSQL</td>
+						<td>最小依存で閉域持ち込みが容易。Node.js LTS 本番を軸にしつつ Bun でもそのまま動かせる柔軟性と高い開発生産性を両立したい場合</td>
+					</tr>
+					<tr>
+						<td class="nowrap">案 B (第 2 候補)</td>
+						<td>Vite ＋ React ＋ TanStack Query / Table ＋ <strong>Fastify</strong> ＋ <strong>Kysely</strong> ＋ <code>pg</code> ＋ PostgreSQL</td>
+						<td>Node.js での大規模業務 API 実績を最重視し、SQL とマイグレーションを手元で厳密に制御したい場合</td>
+					</tr>
+					<tr>
+						<td class="nowrap">差し替え枠</td>
+						<td>FE を <strong>Vue 3</strong> に変更、または大規模チーム向けに BE を <strong>NestJS</strong> に変更</td>
+						<td>既存メンバーの習熟度や社内標準に合わせて個別レイヤのみ入れ替える場合</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>閉域・複数拠点ならではの設計ポイント</h1>
+
+		<h2>外部インターネット遮断への備え</h2>
+		<ul>
+			<li><strong>外部リソースの完全排除:</strong> Google Fonts・アイコン CDN・外部スクリプトは一切参照せず、フォント・アイコン・CSS はすべて Vite ビルド内に同梱する。</li>
+			<li><strong>パッケージ・成果物の供給経路:</strong> 社内プライベート網に npm ミラー (Verdaccio / Nexus 等) やコンテナレジストリ (Harbor / GitLab Registry 等) がある場合はそれを経由した CI/CD を組む。無い場合はネット接続可能なビルド機で Docker イメージ (<code>docker save</code> / <code>load</code>) またはバンドル済み成果物を作成して持ち込む。</li>
+		</ul>
+
+		<h2>複数拠点プライベート網 (社内 WAN) のレイテンシ対策</h2>
+		<ul>
+			<li><strong>集約 API 設計:</strong> 遠隔拠点からは LAN より往復遅延 (RTT) が増えるため、1 画面表示のために細かい API を多数呼ぶチャット的な設計を避け、画面単位で必要データをまとめて返すエンドポイントを設計する。</li>
+			<li><strong>キャッシュと圧縮:</strong> FE のハッシュ付き静的ファイルには <code>Cache-Control: immutable</code> を設定し、リバースプロキシで gzip / Brotli 圧縮を有効化する。クライアント側では TanStack Query のキャッシュと一覧のサーバ側ページネーションを徹底する。</li>
+		</ul>
+
+		<h2>2,000〜10,000 人規模の運用基盤</h2>
+		<ul>
+			<li><strong>コネクションプーリング:</strong> BE の複数台・複数ワーカー構成で DB 接続数が枯渇しないよう、PostgreSQL 前段に <strong>PgBouncer</strong> 等を配置する設計を前提とする。</li>
+			<li><strong>社内 IdP 連携とセッション:</strong> 複数拠点のプライベート網にある Active Directory (LDAP / Kerberos / ADFS) やオンプレ Keycloak 等と OIDC / SAML で連携し、セッション状態は Cookie ＋ 共有ストア (Valkey / Redis または PostgreSQL) に置く。</li>
+			<li><strong>Node.js と Bun の役割分担:</strong> 開発・テスト・ビルド高速化に Bun を活用しつつ、本番は長期サポートと障害知見が豊富な <strong>Node.js LTS</strong> を第一選択とする (案 A なら実測結果次第で Bun 本番も選択可能)。</li>
+		</ul>
+	</section>
+
+	<section class="ch06" id="ch06">
+		<h1>次に詰めるべき確認事項</h1>
+		<p>案 A / 案 B のどちらを軸にプロトタイプ検証へ進むかを決めるため、次の点を順に確認する。</p>
+		<ol>
+			<li><strong>本番サーバの OS とデプロイ方式:</strong> Linux (Docker / コンテナ利用可否) か Windows Server か、社内コンテナレジストリ／npm ミラーの有無</li>
+			<li><strong>DB の指定有無:</strong> PostgreSQL で新規構築できるか、既存標準 (SQL Server / Oracle 等) の制約があるか</li>
+			<li><strong>社内認証基盤:</strong> Active Directory / ADFS / オンプレ Keycloak 等の有無、SSO 要件</li>
+			<li><strong>開発チームのスキル構成:</strong> React と Vue のどちらが保守しやすいか、SQL を直接書けるメンバーの割合 (Drizzle vs Kysely の判断材料)</li>
+			<li><strong>UI ライブラリと帳票要件:</strong> 業務画面で必要なグリッド機能 (Excel 風編集・大量行表示) や PDF / Excel 出力の要否</li>
+		</ol>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../../README.html" aria-label="README へ戻る">⌂</a>
+</footer>
+</body>
+</html>

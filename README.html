@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>FE・BE アプリ構成の研究</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.intro {
+	margin: 22px 0;
+	padding: 16px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.intro p {
+	margin: 0;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(186.7, 78%, 25%);
+	--accent2: hsl(186.7, 58%, 55%);
+	--soft: hsl(186.7, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(93.3, 78%, 25%);
+	--accent2: hsl(93.3, 58%, 55%);
+	--soft: hsl(93.3, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+section h3 {
+	margin: 20px 0 8px;
+	padding-bottom: 3px;
+	font-size: 1.05em;
+	display: inline-block;
+	border-bottom: 2px dotted var(--accent2, #2f5fbf);
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+.num {
+	text-align: right;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>FE・BE アプリ構成の研究</h1>
+		<p class="lead">フロントエンド (FE) とバックエンド (BE) を備える Web アプリケーションの構成パターン・技術選定・運用設計を整理・比較する研究リポジトリです。</p>
+		<p class="date">📅 作成: 2026-12-01 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../" aria-label="ホームへ戻る">⌂</a></p>
+
+	<div class="intro">
+		<p>本リポジトリでは、フロントエンドとバックエンドを組み合わせたアプリケーションの構成について、代表的な設計パターン、責務分割、通信・認証方式、開発・ビルド・デプロイ構成を比較し、選定基準を資料としてまとめます。</p>
+	</div>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">研究の目的と対象</a></li>
+			<li class="ch02"><a href="#ch02">調査資料 (01_research)</a></li>
+			<li class="ch03"><a href="#ch03">主な検討観点</a></li>
+			<li class="ch04"><a href="#ch04">リポジトリ構成</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>研究の目的と対象</h1>
+		<p>Web アプリケーションのフロントエンドとバックエンドは、モノリス・BFF・SPA＋API・フルスタックフレームワークなど多様な構成が選択できます。それぞれの長所・短所と適用条件を明確にし、用途に応じた妥当な構成を判断できるようにすることを目的とします。</p>
+		<ul>
+			<li>小規模〜大規模の実務アプリを想定した現実的な構成の比較</li>
+			<li>ローカル開発・テスト・ビルド・配布までを通した運用性の評価</li>
+			<li>フレームワーク・ランタイム・DB の組み合わせによるトレードオフの整理</li>
+		</ul>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>調査資料 (01_research)</h1>
+		<ul>
+			<li><a href="notes/01_research/r261202-01-fe-be-db選定の観点と進め方.html">Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</a> — 前提条件・全体アーキテクチャ候補・レイヤ別の確認観点・進め方の整理</li>
+			<li><a href="notes/01_research/r261202-02-閉域業務アプリ向け構成候補.html">閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</a> — 同時利用者 2,000〜10,000 人・SSR 不要・外部ネット遮断 (複数拠点プライベート網あり) の条件での選択肢比較と推奨案</li>
+			<li><a href="notes/01_research/r261202-03-oracle-pg-sqlite対応orm選定.html">Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</a> — 本番 Oracle / PostgreSQL・開発 SQLite3 切替と SQL 経験者中心の体制に向けた Kysely / Knex.js 絞り込みと 3 DB 共存の注意点</li>
+			<li><a href="notes/01_research/r261202-04-fe-be比較とtomcat移行観点.html">FE・BE 比較と Java / Tomcat / Swagger からの移行観点</a> — TS＋React 2016〜・HMR 開発・Java/Tomcat/Swagger 背景を踏まえた FE (React＋Vite・UI) / BE (Hono・Fastify) 比較と移行時の注意点</li>
+			<li><a href="notes/01_research/r261202-05-hono-fastify比較とベンチマーク.html">Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</a> — Node.js / Bun 実測ベンチマーク、POST＋Excel GET＋Swagger コード例、/prod・/test 同一配布の設計</li>
+		</ul>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>主な検討観点</h1>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">観点</th>
+						<th>確認する内容</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">責務分割と配置</td>
+						<td>モノレポ／マルチレポ、SPA＋REST/RPC API、SSR・フルスタック構成、BFF の有無</td>
+					</tr>
+					<tr>
+						<td class="nowrap">通信と型共有</td>
+						<td>REST (OpenAPI)、GraphQL、tRPC・RPC、WebSocket・SSE、スキーマおよび型の共有方法</td>
+					</tr>
+					<tr>
+						<td class="nowrap">認証・認可</td>
+						<td>Cookie セッション、JWT、OAuth 2.0 / OIDC、CSRF・CORS 対策</td>
+					</tr>
+					<tr>
+						<td class="nowrap">状態管理とデータ層</td>
+						<td>サーバ状態キャッシュ、ORM・クエリビルダ、マイグレーション、トランザクション境界</td>
+					</tr>
+					<tr>
+						<td class="nowrap">開発体験とデプロイ</td>
+						<td>開発サーバの連携、環境変数管理、テスト戦略、コンテナ・単一バイナリ・サーバレス配布</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>リポジトリ構成</h1>
+		<p>現在リポジトリに置いている主なファイル・フォルダは次のとおりです。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">パス</th>
+						<th>役割</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap"><code>README.html</code></td>
+						<td>本リポジトリの概要 (正本)</td>
+					</tr>
+					<tr>
+						<td class="nowrap"><code>README.md</code></td>
+						<td><code>README.html</code> から <code>html2md</code> で生成する Markdown</td>
+					</tr>
+					<tr>
+						<td class="nowrap"><code>notes/01_research/</code></td>
+						<td>調査資料 (HTML 正本と生成 Markdown)</td>
+					</tr>
+					<tr>
+						<td class="nowrap"><code>src/bench-hono-fastify/</code></td>
+						<td>Hono と Fastify の最小比較サンプルおよび Node.js / Bun ベンチマーク</td>
+					</tr>
+					<tr>
+						<td class="nowrap"><code>.editorconfig</code> / <code>.gitattributes</code></td>
+						<td>文字コードと改行コードの共通設定</td>
+					</tr>
+					<tr>
+						<td class="nowrap"><code>.gitignore</code></td>
+						<td>一時ファイル・ローカル専用ファイルの除外設定</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../" aria-label="ホームへ戻る">⌂</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,578 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+pre {
+	margin: 16px 0;
+	padding: 13px 16px;
+	overflow-x: auto;
+	border-radius: 8px;
+	border: 1px solid var(--line, #d9dfe8);
+	border-left: 5px solid var(--accent2, #2f5fbf);
+	background: #f4f6fa;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+pre code {
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--ink, #1c2330);
+	font-size: 0.88em;
+	line-height: 1.65;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(224, 78%, 25%);
+	--accent2: hsl(224, 58%, 55%);
+	--soft: hsl(224, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(168, 78%, 25%);
+	--accent2: hsl(168, 58%, 55%);
+	--soft: hsl(168, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(112, 78%, 25%);
+	--accent2: hsl(112, 58%, 55%);
+	--soft: hsl(112, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(56, 78%, 25%);
+	--accent2: hsl(56, 58%, 55%);
+	--soft: hsl(56, 28%, 95%);
+}
+.ch06 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+.callout {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border-left: 6px solid var(--accent, #12224d);
+	border-radius: 0 8px 8px 0;
+	background: #f2f5fb;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+.callout p {
+	margin: 0;
+}
+.callout strong {
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+.num {
+	text-align: right;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</h1>
+		<p class="lead">Node.js (v26.13.1) と Bun (1.4.4) 上での実測ベンチマーク、コード例、および従来の相対パス配布 (/prod・/test) とほぼ全部 POST 運用の引き継ぎ方をまとめる。</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../../README.html" aria-label="README へ戻る">⌂</a></p>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">従来の運用構成と本資料の目的</a></li>
+			<li class="ch02"><a href="#ch02">Node.js / Bun 実測ベンチマーク結果</a></li>
+			<li class="ch03"><a href="#ch03">実装コード例比較 (POST ＋ Excel GET ＋ Swagger)</a></li>
+			<li class="ch04"><a href="#ch04">/prod・/test 同一配布とほぼ全部 POST の引き継ぎ</a></li>
+			<li class="ch05"><a href="#ch05">Hono vs Fastify の最終判断軸</a></li>
+			<li class="ch06"><a href="#ch06">次の検証ステップ</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>従来の運用構成と本資料の目的</h1>
+		<p><a href="r261202-04-fe-be比較とtomcat移行観点.html">FE・BE 比較と Tomcat 移行観点</a>で絞った <strong>Hono</strong> と <strong>Fastify</strong> について、実際の現場運用に即した形で比較・実測した。</p>
+		<ul>
+			<li><strong>通信スタイル:</strong> FE は <code>./index.html</code> ベースで、API は <code>../sv-api/...</code> へ <strong>POST (JSON-RPC 類似プロトコル)</strong> を送信。画像や Excel ダウンロード以外はほぼすべて POST</li>
+			<li><strong>環境分離と同一ビルド配布:</strong> <code>http://server/prod/dist-ap1/index.html</code>・<code>/prod/sv-ap1/...</code> と <code>/test/dist-ap1/index.html</code>・<code>/test/sv-ap1/...</code> のように環境プレフィックスで分け、Tomcat では同一の <code>dist-ap1.war</code>・<code>sv-ap1.war</code> を本番と試験へ配布していた</li>
+		</ul>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>Node.js / Bun 実測ベンチマーク結果</h1>
+		<p>同じ 3 エンドポイントを実装した最小サンプル (<code>src/bench-hono-fastify/</code>) を Windows 実機で起動し、<code>autocannon</code> (並列接続 50・ウォームアップ 2 秒・本計測 5 秒・HTTP keep-alive) で 4 パターンを計測した。全パターンでエラー 0 件・非 2xx 応答 0 件を確認済み。</p>
+		<ul>
+			<li><strong>計測環境:</strong> Windows / Node.js <code>v26.13.1</code> / Bun <code>1.4.4</code> / Fastify <code>logger: false</code> (Hono と条件を揃えるためログ無効)</li>
+			<li><strong>シナリオ 1 (<code>post-small</code>):</strong> <code>POST /orders/search</code> — リクエスト JSON を Zod 検証し、1 件の注文 JSON を返却</li>
+			<li><strong>シナリオ 2 (<code>post-list100</code>):</strong> <code>POST /orders/search-list</code> — リクエスト JSON を Zod 検証し、100 件の注文 JSON 配列を返却</li>
+			<li><strong>シナリオ 3 (<code>get-export</code>):</strong> <code>GET /orders/export</code> — 64KB のバイナリ (Excel 想定) を返却</li>
+		</ul>
+
+		<h2>実測値一覧</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">対象</th>
+						<th class="nowrap">シナリオ</th>
+						<th class="num nowrap">平均 RPS (req/s)</th>
+						<th class="num nowrap">平均レイテンシ (ms)</th>
+						<th class="num nowrap">p99 レイテンシ (ms)</th>
+						<th class="num nowrap">スループット (MB/s)</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Hono (Bun)</td>
+						<td class="nowrap"><code>post-small</code> (1 件 JSON)</td>
+						<td class="num nowrap"><strong>25,406</strong></td>
+						<td class="num nowrap">1.44</td>
+						<td class="num nowrap">3</td>
+						<td class="num nowrap">8.04</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Node.js)</td>
+						<td class="nowrap"><code>post-small</code> (1 件 JSON)</td>
+						<td class="num nowrap"><strong>21,643</strong></td>
+						<td class="num nowrap">1.84</td>
+						<td class="num nowrap">3</td>
+						<td class="num nowrap">8.15</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Bun)</td>
+						<td class="nowrap"><code>post-small</code> (1 件 JSON)</td>
+						<td class="num nowrap">18,190</td>
+						<td class="num nowrap">2.22</td>
+						<td class="num nowrap">4</td>
+						<td class="num nowrap">6.85</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Hono (Node.js)</td>
+						<td class="nowrap"><code>post-small</code> (1 件 JSON)</td>
+						<td class="num nowrap">10,404</td>
+						<td class="num nowrap">4.35</td>
+						<td class="num nowrap">11</td>
+						<td class="num nowrap">3.76</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Hono (Bun)</td>
+						<td class="nowrap"><code>post-list100</code> (100 件 JSON)</td>
+						<td class="num nowrap"><strong>8,857</strong></td>
+						<td class="num nowrap">5.14</td>
+						<td class="num nowrap">8</td>
+						<td class="num nowrap">203.69</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Hono (Node.js)</td>
+						<td class="nowrap"><code>post-list100</code> (100 件 JSON)</td>
+						<td class="num nowrap"><strong>5,923</strong></td>
+						<td class="num nowrap">7.95</td>
+						<td class="num nowrap">17</td>
+						<td class="num nowrap">136.44</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Bun)</td>
+						<td class="nowrap"><code>post-list100</code> (100 件 JSON)</td>
+						<td class="num nowrap">4,420</td>
+						<td class="num nowrap">10.80</td>
+						<td class="num nowrap">14</td>
+						<td class="num nowrap">101.88</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Node.js)</td>
+						<td class="nowrap"><code>post-list100</code> (100 件 JSON)</td>
+						<td class="num nowrap">4,078</td>
+						<td class="num nowrap">11.75</td>
+						<td class="num nowrap">16</td>
+						<td class="num nowrap">93.99</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Node.js)</td>
+						<td class="nowrap"><code>get-export</code> (64KB バイナリ)</td>
+						<td class="num nowrap"><strong>14,738</strong></td>
+						<td class="num nowrap">2.87</td>
+						<td class="num nowrap">6</td>
+						<td class="num nowrap">924.75</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Hono (Bun)</td>
+						<td class="nowrap"><code>get-export</code> (64KB バイナリ)</td>
+						<td class="num nowrap"><strong>14,222</strong></td>
+						<td class="num nowrap">3.01</td>
+						<td class="num nowrap">6</td>
+						<td class="num nowrap">891.75</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Fastify (Bun)</td>
+						<td class="nowrap"><code>get-export</code> (64KB バイナリ)</td>
+						<td class="num nowrap">13,358</td>
+						<td class="num nowrap">3.24</td>
+						<td class="num nowrap">6</td>
+						<td class="num nowrap">838.15</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Hono (Node.js)</td>
+						<td class="nowrap"><code>get-export</code> (64KB バイナリ)</td>
+						<td class="num nowrap">11,785</td>
+						<td class="num nowrap">3.75</td>
+						<td class="num nowrap">7</td>
+						<td class="num nowrap">739.55</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2>実測から分かった 3 つの重要ポイント</h2>
+		<ol>
+			<li><strong>小 JSON の Node.js 同士では Fastify が約 2.1 倍速い (21,643 vs 10,404 req/s):</strong> Fastify は Node.js の <code>http</code> を直接扱うのに対し、Hono (Node.js) は <code>@hono/node-server</code> による Web 標準 <code>Request / Response</code> 変換オーバーヘッドが入る。一方、<strong>Bun 上の Hono (25,406 req/s)</strong> は <code>Bun.serve</code> が Web 標準をネイティブ処理するため全パターン中最速だった。</li>
+			<li><strong>100 件 JSON で Hono が Fastify を逆転した理由:</strong> <code>fastify-type-provider-zod</code> の <code>serializerCompiler</code> は、レスポンスの 100 件すべての要素に対して毎回実行時 Zod 検証を行ってからシリアライズするためコストが乗る (一方、不要フィールドを自動除去できる安全性がある)。Hono (<code>@hono/zod-openapi</code>) はレスポンス側を型チェックのみとし実行時は直接 <code>JSON.stringify</code> する。Fastify 本来の高速シリアライズ (<code>fast-json-stringify</code>) を活かすなら TypeBox / JSON Schema を使う構成になる。</li>
+			<li><strong>実務上の余裕:</strong> 4 パターンすべてが 1 プロセスだけで <strong>4,000〜25,000 req/s・バイナリ 740〜925 MB/s</strong> を処理できており、DB クエリ (10〜50ms) が支配的な 2,000〜10,000 人規模の業務アプリでは、いずれを選んでも HTTP 層がボトルネックになる可能性は極めて低い。</li>
+		</ol>
+
+		<div class="callout callout-important">
+			<p><strong>実測で見つかった Swagger 相対パスの挙動差とプロキシ配下の注意:</strong> <code>@fastify/swagger</code> に <code>servers: [{ url: './' }]</code> を渡すと、<code>/docs/json</code> 取得時に内部の URL パーサが <code>ERR_INVALID_URL</code> (HTTP 500) を返した。<code>@hono/zod-openapi</code> は相対 URL <code>'./'</code> をそのまま受け付けた。また、プレフィックス除去を行うリバースプロキシ配下で Swagger UI を公開する場合は、<code>/docs</code> の末尾スラッシュ有無による <code>./</code> の解決ズレや静的アセットパスを含めてプロキシ経由で実機確認する (あるいは本番環境では Swagger UI を公開せず試験・開発環境のみ有効にする)。</p>
+		</div>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>実装コード例比較 (POST ＋ Excel GET ＋ Swagger)</h1>
+		<p>実測に使用したコード本体は <code>src/bench-hono-fastify/</code> に配置している。以下は書き方対比の抜粋である (実測時は Hono と条件を揃えるため Fastify も <code>logger: false</code> で計測。Excel GET を Swagger に載せる場合は <code>createRoute</code> / <code>schema</code> 付きで登録する)。</p>
+
+		<h2>Hono (<code>@hono/zod-openapi</code> ＋ <code>@hono/swagger-ui</code>)</h2>
+		<pre><code class="language-typescript">const app = new OpenAPIHono();
+
+const searchRoute = createRoute({
+	method: 'post',
+	path: '/orders/search',
+	request: { body: { content: { 'application/json': { schema: SearchRequestSchema } } } },
+	responses: { 200: { description: '検索結果', content: { 'application/json': { schema: SearchResponseSchema } } } },
+});
+
+app.openapi(searchRoute, (c) => {
+	const body = c.req.valid('json');
+	return c.json(result, 200);
+});
+
+app.get('/orders/export', () => new Response(excelBuffer, {
+	headers: {
+		'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+		'Content-Disposition': 'attachment; filename="orders.xlsx"',
+	},
+}));
+
+app.doc('/openapi.json', { openapi: '3.0.3', info: { title: 'sv-ap1', version: '1.0.0' }, servers: [{ url: './' }] });
+app.get('/docs', swaggerUI({ url: './openapi.json' }));</code></pre>
+
+		<h2>Fastify (<code>@fastify/swagger</code> ＋ <code>fastify-type-provider-zod</code>)</h2>
+		<pre><code class="language-typescript">const app = Fastify({ logger: true }); // Pino 構造化ログ内蔵
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
+
+await app.register(swagger, { openapi: { info: { title: 'sv-ap1', version: '1.0.0' } }, transform: jsonSchemaTransform });
+await app.register(swaggerUi, { routePrefix: '/docs' });
+
+const typed = app.withTypeProvider&lt;ZodTypeProvider&gt;();
+
+typed.post('/orders/search', {
+	schema: { body: SearchRequestSchema, response: { 200: SearchResponseSchema } },
+}, async (req) => result);
+
+app.get('/orders/export', async (_req, reply) => reply
+	.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+	.header('Content-Disposition', 'attachment; filename="orders.xlsx"')
+	.send(excelBuffer));</code></pre>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>/prod・/test 同一配布とほぼ全部 POST の引き継ぎ</h1>
+		<p>Tomcat で行っていた <code>dist-ap1.war</code>・<code>sv-ap1.war</code> の同一ビルド配布と、ほぼ全部 POST の通信スタイルは、そのまま Node.js / Bun 構成へ無理なく移行できる。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">対象</th>
+						<th>移行後の構成方法</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">FE (<code>dist-ap1</code>)</td>
+						<td><code>vite.config.ts</code> に <strong><code>base: './'</code></strong> を指定して相対パスでビルド。API 呼び出しも従来どおり <code>../sv-ap1/...</code> の相対パスにすれば、<strong>同一の <code>dist/</code> を <code>/prod/dist-ap1/</code> と <code>/test/dist-ap1/</code> に再ビルドなしで配布可能</strong> (この相対パス運用を成立させるには、SPA ルーティングは <strong><code>HashRouter</code> (<code>#/orders/123</code>)</strong> 等で URL パス階層を変えない前提にする。BrowserHistory で深いパスにすると相対基準がずれて 404 になる)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">BE (<code>sv-ap1</code>)</td>
+						<td>リバースプロキシ (Nginx / Apache / IIS) で <code>/prod/sv-ap1/</code> → <code>127.0.0.1:3001/</code>、<code>/test/sv-ap1/</code> → <code>127.0.0.1:4001/</code> のように<strong>プレフィックスを剥がして転送</strong>すれば、BE も本番・試験へ同一ビルド物を配布できる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ローカル HMR 開発</td>
+						<td>Vite の <code>server.proxy</code> で <code>/sv-ap1</code> をローカル BE ポートへ転送し、本番と同じ相対パス構造のまま HMR 開発を行う</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ほぼ全部 POST 運用</td>
+						<td>1 エンドポイントに全メソッドを集約すると Swagger UI が見にくくなるため、<strong><code>POST /orders/search</code>・<code>POST /orders/save</code> のように機能ごとにパスを分けた POST (RPC-over-POST)</strong> にすると、従来の開発感覚を保ったまま Swagger UI・アクセスログ集計・<code>openapi-typescript</code> 型生成の恩恵をすべて受けられる</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>Hono vs Fastify の最終判断軸</h1>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">重視する方針</th>
+						<th class="nowrap">推奨</th>
+						<th>理由</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Node.js / Bun 両対応・最小依存・相対パス Swagger</td>
+						<td class="nowrap"><strong>Hono</strong></td>
+						<td>Bun 上で全パターン最速 (25,406 req/s)、Node.js でも 100 件 JSON で 5,923 req/s。同一アプリコードで両ランタイム対応でき、相対パス <code>./</code> の OpenAPI も素直に動く</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Node.js LTS 固定・Pino ログ内蔵・サーバ基盤一式</td>
+						<td class="nowrap"><strong>Fastify</strong></td>
+						<td>Node.js 上の小 JSON (21,643 req/s)・バイナリ (924.75 MB/s) が非常に速く、構造化ログ・プラグイン隔離・ライフサイクルフックが標準で揃う (大量 JSON 応答では TypeBox かシリアライザ設計を意識する)</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch06" id="ch06">
+		<h1>次の検証ステップ</h1>
+		<ol>
+			<li><strong>FE ＋ BE 連携の最小テンプレート作成:</strong> Vite (<code>base: './'</code> ＋ React HMR ＋ <code>server.proxy</code>) から <code>../sv-ap1/orders/search</code> へ POST し、<code>openapi-typescript</code> で型生成する一連の流れを確認する</li>
+			<li><strong>Kysely / Knex.js の DB 接続検証:</strong> SQLite3 (開発) と PostgreSQL / Oracle (Thin モード) の切替コードを組み込み、Node.js LTS と Bun での動作を実測する</li>
+		</ol>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../../README.html" aria-label="README へ戻る">⌂</a>
+</footer>
+</body>
+</html>

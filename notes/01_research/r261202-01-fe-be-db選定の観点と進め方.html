@@ -1,0 +1,474 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(210, 78%, 25%);
+	--accent2: hsl(210, 58%, 55%);
+	--soft: hsl(210, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(140, 78%, 25%);
+	--accent2: hsl(140, 58%, 55%);
+	--soft: hsl(140, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(70, 78%, 25%);
+	--accent2: hsl(70, 58%, 55%);
+	--soft: hsl(70, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+section h3 {
+	margin: 20px 0 8px;
+	padding-bottom: 3px;
+	font-size: 1.05em;
+	display: inline-block;
+	border-bottom: 2px dotted var(--accent2, #2f5fbf);
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.callout {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border-left: 6px solid var(--accent, #12224d);
+	border-radius: 0 8px 8px 0;
+	background: #f2f5fb;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+.callout p {
+	margin: 0;
+}
+.callout strong {
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</h1>
+		<p class="lead">フロントエンド・バックエンドのフレームワークと DB 構成を決めるための前提条件・比較軸・候補パターン・段階的な進め方を整理する。</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../../README.html" aria-label="README へ戻る">⌂</a></p>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">検討のゴールと基本方針</a></li>
+			<li class="ch02"><a href="#ch02">先に決めたい前提条件</a></li>
+			<li class="ch03"><a href="#ch03">全体アーキテクチャの候補パターン</a></li>
+			<li class="ch04"><a href="#ch04">レイヤ別の候補と確認観点</a></li>
+			<li class="ch05"><a href="#ch05">今後の進め方と実測検証の項目</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>検討のゴールと基本方針</h1>
+		<p>Node.js / Bun 系 (TypeScript 前提) で Web アプリケーションを構築する際の、フロントエンド (FE)・バックエンド (BE)・データベース (DB) の標準構成を段階的に絞り込むことを目的とする。</p>
+		<p>個別のライブラリ比較から入ると議論が発散しやすいため、次の順で解像度を上げていく。</p>
+		<ol>
+			<li><strong>前提条件の固定</strong> — 想定するアプリの種類・ランタイム方針・配布環境を決める</li>
+			<li><strong>全体型の絞り込み</strong> — 分離型 (SPA＋API) / フルスタック統合型 / 省構成のどれを軸にするか決める</li>
+			<li><strong>レイヤ別の比較調査</strong> — FE・BE・通信 (型共有)・DB を組み合わせてトレードオフを整理する</li>
+			<li><strong>最小構成での実測</strong> — 有力候補 1〜2 組で小さなアプリを動かし、開発体験や互換性の癖を実測する</li>
+		</ol>
+		<div class="callout callout-important">
+			<p><strong>Windows・Node.js / Bun 固有の落とし穴:</strong> ネイティブアドオン (node-gyp) のビルド失敗、<code>node:sqlite</code> と <code>bun:sqlite</code> の API 差、パスや子プロセス起動の挙動差は公式ドキュメントだけでは見落としやすい。候補を絞った段階で必ず実機検証を行う。</p>
+		</div>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>先に決めたい前提条件</h1>
+		<p>以下の 6 点を先に決めることで、フレームワークと DB の候補を大きく絞り込める。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">決めたい項目</th>
+						<th>主な選択肢の例</th>
+						<th>選定への影響</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">想定するアプリの用途</td>
+						<td>業務・管理画面 / 公開 Web サービス / ローカル常駐ツール / 汎用テンプレート</td>
+						<td>画面の複雑さ、認証の重さ、SEO や初期表示速度の優先度が変わる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">SSR・SEO の要否</td>
+						<td>不要 (認証後の画面が中心) / 必要 (検索流入・OGP 重視) / 混在</td>
+						<td>不要なら SPA＋API で単純化しやすい。必要なら SSR 対応フレームワークが有力になる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Node.js と Bun の扱い</td>
+						<td>両方で動く構成を重視 / Bun メインで特化可 / Node.js メイン (Bun も視野)</td>
+						<td>DB ドライバ・ネイティブ依存・フレームワーク (Elysia 等) の採否に直結する</td>
+					</tr>
+					<tr>
+						<td class="nowrap">対象ランタイムの版</td>
+						<td>Node.js LTS (22 / 24 系) ・ Bun 最新安定版</td>
+						<td>組み込み SQLite (<code>node:sqlite</code>) や TypeScript 直接実行の対応範囲・実験的フラグ要否が変わる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">DB の想定</td>
+						<td>SQLite 中心 / PostgreSQL 中心 / 小規模は SQLite・拡張時は PostgreSQL</td>
+						<td>ORM・クエリビルダの抽象化レベルや、ローカル開発・バックアップ運用の設計が変わる</td>
+					</tr>
+					<tr>
+						<td class="nowrap">配布・実行環境</td>
+						<td>Windows ローカル / Linux サーバ / Docker コンテナ / エッジ・サーバレス</td>
+						<td>常駐プロセスかサーバレスか、単一バイナリや静的配信の要否、同一オリジン／CORS 設計が決まる</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>全体アーキテクチャの候補パターン</h1>
+		<p>個別のライブラリを選ぶ前に、FE と BE の組み合わせ方 (全体型) を次の 3 パターンで比較する。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">パターン</th>
+						<th>代表的な構成例</th>
+						<th>長所</th>
+						<th>注意点・確認事項</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">A. 分離型 (SPA ＋ 軽量 API)</td>
+						<td>Vite (React / Vue / Svelte) ＋ Hono / Fastify</td>
+						<td>FE と BE の責務が明快。Node.js / Bun 両対応しやすく、RPC や OpenAPI で型共有もしやすい</td>
+						<td>SEO や初期描画が必要な公開ページには工夫が要る。開発時は 2 プロセスまたはプロキシ連携が必要</td>
+					</tr>
+					<tr>
+						<td class="nowrap">B. フルスタック統合型</td>
+						<td>Next.js / TanStack Start / SvelteKit / Nuxt</td>
+						<td>ルーティング・SSR・データ取得・認証を 1 つの枠組みで完結しやすい</td>
+						<td>フレームワーク固有の規約やバージョン追従コストがある。Bun との互換性や自己ホスト時の挙動確認が要る</td>
+					</tr>
+					<tr>
+						<td class="nowrap">C. 省構成・BE 主導型</td>
+						<td>Hono / Fastify ＋ サーバ側 HTML / 最小 JS (HTMX 等)</td>
+						<td>依存パッケージ・ビルド構成が最小で、軽量な管理画面やローカルツールに向く</td>
+						<td>リッチなクライアント状態管理や複雑な対話 UI が増えると表現力の限界に当たりやすい</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>レイヤ別の候補と確認観点</h1>
+
+		<h2>フロントエンド (FE)</h2>
+		<ul>
+			<li><strong>主な候補:</strong> Vite (React / Vue / Svelte / Solid)、およびフルスタック枠 (Next.js / TanStack Start / SvelteKit / Nuxt / SolidStart)</li>
+			<li><strong>確認観点:</strong> エコシステムと UI 部品の豊富さ、学習コスト、状態管理 (サーバ状態キャッシュ含む) の分かりやすさ、ビルド速度</li>
+		</ul>
+
+		<h2>バックエンド (BE)</h2>
+		<ul>
+			<li><strong>主な候補:</strong> Hono / Fastify / Elysia (Bun 特化) / Express / NestJS</li>
+			<li><strong>確認観点:</strong> Web 標準 API (Fetch / Request / Response) ベースか Node 固有 API ベースか、Node.js・Bun 両対応のしやすさ、BFF 構成や静的ファイル配信との相性、ミドルウェア・バリデーション・エラーハンドリングの書きやすさ</li>
+		</ul>
+
+		<h2>FE・BE 間の通信と型共有</h2>
+		<ul>
+			<li><strong>主な候補:</strong> Hono RPC / tRPC / OpenAPI (スキーマ駆動 ＋ 型生成) / GraphQL、および双方向・プッシュ通信 (WebSocket / SSE)</li>
+			<li><strong>確認観点:</strong> モノレポでの型推論の速さ (IDE の補完負荷)、外部クライアント公開のしやすさ、バリデーションライブラリ (Zod / Valibot 等) との連携、リアルタイム通信の要否</li>
+		</ul>
+
+		<h2>認証・認可とオリジン境界</h2>
+		<ul>
+			<li><strong>主な候補:</strong> Cookie ベースセッション (HTTPOnly / SameSite) / JWT / OAuth 2.0・OIDC、ライブラリ例 (Better Auth / Lucia 系の自前実装 / Auth.js 等)</li>
+			<li><strong>確認観点:</strong> 本番で FE と BE を同一オリジン (リバースプロキシ・BE 静的配信) にするか別オリジン (CORS) にするか、CSRF・CORS 対策、セッションストアの置き場 (DB / メモリ / Redis)</li>
+		</ul>
+
+		<h2>DB とデータアクセス層</h2>
+		<ul>
+			<li><strong>DB の候補:</strong> SQLite (単一ファイル・WAL モード) / PostgreSQL (同時書き込み・拡張性重視)</li>
+			<li><strong>アクセス層の候補:</strong> Drizzle ORM / Kysely (型安全クエリビルダ) / Prisma / 生 SQL (組み込みの <code>node:sqlite</code> ・ <code>bun:sqlite</code>、またはサードパーティの <code>pg</code> ・ <code>postgres</code>)</li>
+			<li><strong>確認観点:</strong> マイグレーション運用、トランザクションの扱い、SQLite ⇄ PostgreSQL 間の移行しやすさ、生成コードやネイティブバイナリの有無</li>
+		</ul>
+
+		<h2>Node.js / Bun 間で差が出やすいポイント</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">領域</th>
+						<th>確認すべき差分</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">DB ドライバ・ORM 互換性</td>
+						<td>SQLite は Node.js の <code>node:sqlite</code> (対応版・実験的機能の扱いに注意) や <code>better-sqlite3</code>、Bun の組み込み <code>bun:sqlite</code> で API が異なる。PostgreSQL も <code>pg</code>・<code>postgres</code>・Bun の組み込みクライアントや ORM (Prisma のエンジン等) の互換性を確認する必要がある</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ネイティブモジュール</td>
+						<td>C/C++ アドオン (node-gyp 依存) の Windows 環境でのビルド・動作安定性</td>
+					</tr>
+					<tr>
+						<td class="nowrap">モノレポ・ツール群</td>
+						<td>パッケージマネージャ (npm / pnpm / bun)、ワークスペース解決、テストランナ (Vitest / <code>bun test</code> / <code>node --test</code>)、環境変数 (<code>.env</code>) の読み込み挙動</td>
+					</tr>
+					<tr>
+						<td class="nowrap">TS 実行・ビルド・配布</td>
+						<td>TS 直接実行 (Node.js の型ストリッピング / <code>tsx</code> vs Bun)、バンドラ (Vite / esbuild / tsup / tsdown / <code>bun build</code>)、単一実行ファイル化や本番起動コマンドの違い</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>今後の進め方と実測検証の項目</h1>
+		<p>前提条件が固まったら、候補を 1〜2 組に絞り込み、同じ題材 (最小の CRUD ＋ バリデーション ＋ テスト) でプロトタイプを作って次を実測する。</p>
+		<ul>
+			<li>Windows 環境での初期セットアップ手順と依存解決の安定性</li>
+			<li>開発サーバ起動・HMR・型チェック (<code>tsc</code>) の体感速度</li>
+			<li>FE・BE 間の型共有 (API 変更時に FE 側で即座に型エラーが出るか)</li>
+			<li>DB マイグレーションと、両ランタイム (または主軸ランタイム) での DB ドライバ・テスト動作の一致</li>
+			<li>選択パターンに応じた配布形態 (静的配信＋API / SSR / 単一バイナリ) で本番ビルドがそのまま動くか</li>
+		</ul>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../../README.html" aria-label="README へ戻る">⌂</a>
+</footer>
+</body>
+</html>

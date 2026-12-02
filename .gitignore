@@ -1,6 +1,7 @@
 tmp/
 etc/
 logs/
+node_modules/
 
 _*
 

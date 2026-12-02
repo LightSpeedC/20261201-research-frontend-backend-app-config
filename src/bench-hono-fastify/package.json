@@ -1,0 +1,20 @@
+{
+	"name": "bench-hono-fastify",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@fastify/swagger": "^9.4.2",
+		"@fastify/swagger-ui": "^5.2.2",
+		"@hono/node-server": "^1.14.1",
+		"@hono/swagger-ui": "^0.5.1",
+		"@hono/zod-openapi": "^0.19.6",
+		"fastify": "^5.3.2",
+		"fastify-type-provider-zod": "^4.0.2",
+		"hono": "^4.7.7",
+		"zod": "^3.24.2"
+	},
+	"devDependencies": {
+		"autocannon": "^8.0.0"
+	}
+}

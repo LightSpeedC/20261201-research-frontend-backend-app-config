@@ -1,0 +1,531 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</title>
+<style>
+:root {
+	--navy1: #12224d;
+	--navy2: #2f5fbf;
+	--ink: #1c2330;
+	--ink-soft: #4a5568;
+	--line: #d9dfe8;
+	--code-bg: #f4f6fa;
+	--link: #1a4fa0;
+	--accent: #12224d;
+	--accent2: #2f5fbf;
+	--soft: #f2f5fb;
+}
+* { box-sizing: border-box; }
+body {
+	margin: 0;
+	font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+	font-size: 15.5px;
+	line-height: 1.85;
+	color: var(--ink, #1c2330);
+	background: #f7f9fc;
+}
+a {
+	color: var(--link, #1a4fa0);
+	background: transparent;
+}
+code {
+	font-family: Consolas, "Cascadia Mono", monospace;
+	font-size: 0.9em;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: #f4f6fa;
+	background: var(--code-bg, #f4f6fa);
+	border: 1px solid var(--line, #d9dfe8);
+	color: #17335f;
+}
+.titlebar {
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	padding: 34px 0 30px;
+}
+.titlebar .inner {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.titlebar h1 {
+	font-size: 1.9em;
+	margin: 0 0 10px;
+	color: #ffffff;
+	background: transparent;
+}
+.titlebar .lead {
+	margin: 0 0 10px;
+	font-size: 1.02em;
+	color: #e6eefc;
+	background: transparent;
+}
+.titlebar .date {
+	margin: 0;
+	font-size: 0.9em;
+	color: #d6e4ff;
+	background: transparent;
+}
+.titlebar code {
+	background: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+	border: none;
+}
+.wrap {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 0 30px;
+}
+.backlink {
+	margin: 18px 0 0;
+}
+.backlink a,
+footer a.back-home {
+	display: inline-block;
+	padding: 6px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.toc {
+	margin: 26px 0 30px;
+	padding: 18px 22px;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	border: 1px solid var(--line, #d9dfe8);
+	border-radius: 8px;
+}
+.toc h2 {
+	margin: 0 0 14px;
+	padding: 6px 12px;
+	font-size: 1.15em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.toc ol {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	counter-reset: toc-num;
+}
+.toc ol li {
+	counter-increment: toc-num;
+	max-width: 100%;
+}
+.toc ol a {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: normal;
+	width: 310px;
+	max-width: 100%;
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	text-decoration: none;
+	font-weight: 700;
+	line-height: 1.45;
+}
+.toc ol a::before {
+	content: counter(toc-num) ". ";
+}
+.ch01 {
+	--accent: hsl(280, 78%, 25%);
+	--accent2: hsl(280, 58%, 55%);
+	--soft: hsl(280, 28%, 95%);
+}
+.ch02 {
+	--accent: hsl(224, 78%, 25%);
+	--accent2: hsl(224, 58%, 55%);
+	--soft: hsl(224, 28%, 95%);
+}
+.ch03 {
+	--accent: hsl(168, 78%, 25%);
+	--accent2: hsl(168, 58%, 55%);
+	--soft: hsl(168, 28%, 95%);
+}
+.ch04 {
+	--accent: hsl(112, 78%, 25%);
+	--accent2: hsl(112, 58%, 55%);
+	--soft: hsl(112, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(56, 78%, 25%);
+	--accent2: hsl(56, 58%, 55%);
+	--soft: hsl(56, 28%, 95%);
+}
+.ch06 {
+	--accent: hsl(0, 78%, 25%);
+	--accent2: hsl(0, 58%, 55%);
+	--soft: hsl(0, 28%, 95%);
+}
+section {
+	margin: 34px 0;
+	padding: 4px 26px 26px;
+	border-radius: 10px;
+	border: 1px solid var(--line, #d9dfe8);
+	background: #ffffff;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff 180px);
+	color: var(--ink, #1c2330);
+}
+section h1 {
+	margin: 26px 0 20px;
+	padding: 14px 20px;
+	font-size: 1.45em;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	box-shadow: 0 4px 12px rgba(18, 34, 77, 0.16);
+}
+section h2 {
+	margin: 30px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--accent, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--accent, #12224d);
+}
+section h3 {
+	margin: 20px 0 8px;
+	padding-bottom: 3px;
+	font-size: 1.05em;
+	display: inline-block;
+	border-bottom: 2px dotted var(--accent2, #2f5fbf);
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.callout {
+	margin: 18px 0;
+	padding: 14px 18px;
+	border-left: 6px solid var(--accent, #12224d);
+	border-radius: 0 8px 8px 0;
+	background: #f2f5fb;
+	background: linear-gradient(180deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--ink, #1c2330);
+}
+.callout p {
+	margin: 0;
+}
+.callout strong {
+	color: var(--accent, #12224d);
+	background: transparent;
+}
+.badge {
+	display: inline-block;
+	padding: 2px 9px;
+	border-radius: 999px;
+	font-size: 0.85em;
+	font-weight: 700;
+	color: #ffffff;
+	background: #12224d;
+	white-space: nowrap;
+}
+.b-ok {
+	background: #1d7a3c;
+	background: linear-gradient(100deg, #1d7a3c, #45b56c);
+	color: #ffffff;
+}
+.b-warn {
+	background: #b8620a;
+	background: linear-gradient(100deg, #b8620a, #f0a548);
+	color: #ffffff;
+}
+.b-ng {
+	background: #a51f22;
+	background: linear-gradient(100deg, #a51f22, #e05a5c);
+	color: #ffffff;
+}
+.b-none {
+	background: #5a6472;
+	background: linear-gradient(100deg, #5a6472, #97a1ae);
+	color: #ffffff;
+}
+.tablewrap {
+	overflow-x: auto;
+	margin: 16px 0;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+	box-shadow: 0 2px 8px rgba(18, 34, 77, 0.08);
+}
+th {
+	padding: 9px 12px;
+	text-align: left;
+	background: #12224d;
+	background: linear-gradient(100deg, var(--accent, #12224d), var(--accent2, #2f5fbf));
+	color: #ffffff;
+	font-weight: 700;
+}
+td {
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line, #d9dfe8);
+	vertical-align: top;
+	background: #ffffff;
+	color: var(--ink, #1c2330);
+}
+tr:nth-child(even) td {
+	background: #fafbfe;
+	color: var(--ink, #1c2330);
+}
+.nowrap {
+	white-space: nowrap;
+}
+footer {
+	max-width: 1600px;
+	margin: 0 auto;
+	padding: 18px 30px 30px;
+}
+</style>
+</head>
+<body>
+<div class="titlebar">
+	<div class="inner">
+		<h1>Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</h1>
+		<p class="lead">本番 DB として Oracle / PostgreSQL、開発用として SQLite3 を選べるようにしつつ、SQL を書けるメンバーが多い体制に合う ORM・クエリビルダを絞り込む。</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+	</div>
+</div>
+
+<div class="wrap">
+	<p class="backlink"><a href="../../README.html" aria-label="README へ戻る">⌂</a></p>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">追加された前提条件と経緯</a></li>
+			<li class="ch02"><a href="#ch02">候補から外れる主要 ORM</a></li>
+			<li class="ch03"><a href="#ch03">残る ORM・クエリビルダ候補の比較</a></li>
+			<li class="ch04"><a href="#ch04">絞り込みの結論と更新された構成案</a></li>
+			<li class="ch05"><a href="#ch05">3 DB 共存の設計ポイントと落とし穴</a></li>
+			<li class="ch06"><a href="#ch06">実機検証で確認したい項目</a></li>
+		</ol>
+	</div>
+
+	<section class="ch01" id="ch01">
+		<h1>追加された前提条件と経緯</h1>
+		<p><a href="r261202-02-閉域業務アプリ向け構成候補.html">閉域・複数拠点向け業務アプリの構成候補</a>では PostgreSQL を主軸に Drizzle ORM / Kysely を挙げたが、さらに次の 2 条件が確定した。</p>
+		<ul>
+			<li><strong>DB の選択要件:</strong> 本番で <strong>Oracle</strong> または <strong>PostgreSQL</strong> を選択でき、さらに少人数の開発環境では <strong>SQLite3</strong> も選べる構成にしたい</li>
+			<li><strong>チームのスキル特性:</strong> <strong>SQL を直接書けるメンバーが多い</strong></li>
+		</ul>
+		<p>検討の経緯を残すため、前資料を上書きせず本資料で ORM / クエリビルダと DB 層を再絞り込みする。</p>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>候補から外れる主要 ORM</h1>
+		<p>「Oracle を選べる」という要件が加わったことで、Node.js / TypeScript 界隈で人気の主要 ORM の多くは対象外になる。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">判定</th>
+						<th>外れる理由</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Drizzle ORM</td>
+						<td class="nowrap"><span class="badge b-ng">除外</span></td>
+						<td>PostgreSQL / MySQL / SQLite が中心で、Oracle Database の公式サポートがない</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Prisma</td>
+						<td class="nowrap"><span class="badge b-ng">除外</span></td>
+						<td>Oracle の標準サポートがなく、閉域環境でのエンジンバイナリ・アダプタ管理も負担が大きい</td>
+					</tr>
+					<tr>
+						<td class="nowrap">MikroORM</td>
+						<td class="nowrap"><span class="badge b-ng">除外</span></td>
+						<td>PostgreSQL / MySQL / SQL Server / SQLite 向けであり、Oracle のネイティブサポートがない</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>残る ORM・クエリビルダ候補の比較</h1>
+		<p>Oracle・PostgreSQL・SQLite3 の 3 つを扱え、SQL を書けるメンバーが多い体制で検討対象に残るのは次の 3 候補となる。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">候補</th>
+						<th class="nowrap">種別</th>
+						<th class="nowrap">PostgreSQL</th>
+						<th class="nowrap">SQLite3</th>
+						<th class="nowrap">Oracle</th>
+						<th class="nowrap">評価</th>
+						<th>特徴と適性</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">Kysely</td>
+						<td class="nowrap">型安全クエリビルダ</td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-warn">コミュニティ</span></td>
+						<td class="nowrap"><span class="badge b-ok">第 1 候補</span></td>
+						<td>TypeScript の型推論が最も強力で SQL に近い書き味。純 JS/TS で閉域持ち込みが軽い。Oracle は <code>kysely-oracledb</code> (公式ドキュメント掲載のコミュニティ Dialect) を使用するため実機検証が前提</td>
+					</tr>
+					<tr>
+						<td class="nowrap">Knex.js</td>
+						<td class="nowrap">クエリビルダ (＋マイグレーション)</td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">第 2 候補</span></td>
+						<td>3 DB すべて公式 (ビルトイン) サポートで運用実績が最も長い。SQL 経験者が直感的に書け、生 SQL (<code>knex.raw</code>) も自然。TypeScript の型安全性は Kysely より弱い</td>
+					</tr>
+					<tr>
+						<td class="nowrap">TypeORM</td>
+						<td class="nowrap">フル ORM</td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-ok">公式</span></td>
+						<td class="nowrap"><span class="badge b-none">対抗</span></td>
+						<td>3 DB 公式対応のフル ORM (Entity / Decorator ベース)。ただし SQL を書けるメンバーが多い場合、自動生成 SQL や Entity 状態管理、3 DB 間の暗黙の挙動差が足かせになりやすい</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>絞り込みの結論と更新された構成案</h1>
+		<p>SQL を書けるメンバーが多い強みを活かし、フル ORM の自動生成に頼らず SQL を見通せる <strong>クエリビルダ 2 択 (Kysely / Knex.js)</strong> に絞るのが最も合理的である。</p>
+		<ul>
+			<li><strong>型安全性・モダンな TypeScript 開発を重視 → Kysely</strong> (<code>kysely-oracledb</code> の実機検証が通れば本命)</li>
+			<li><strong>3 DB すべて公式サポートの安心感・枯れた実績を重視 → Knex.js</strong></li>
+		</ul>
+
+		<h2>更新された全体スタック案 (3 DB 対応版)</h2>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">レイヤ</th>
+						<th>候補スタック</th>
+						<th>補足</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">FE</td>
+						<td>Vite ＋ React (または Vue 3) ＋ TanStack Query / Table</td>
+						<td>静的ビルドをリバースプロキシから配信 (ハッシュ付き資産は長期キャッシュ、<code>index.html</code> は <code>no-cache</code>)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">BE</td>
+						<td>Hono (Node.js では <code>@hono/node-server</code>) または Fastify</td>
+						<td>Zod ＋ OpenAPI で型・仕様を共有。ステートレス構成で水平スケール</td>
+					</tr>
+					<tr>
+						<td class="nowrap">データアクセス</td>
+						<td><strong>Kysely</strong> (第 1 候補) または <strong>Knex.js</strong> (第 2 候補)</td>
+						<td>SQL マイグレーションはツール (Knex migrations / 自前 SQL / Flyway 等) で DB 別に管理</td>
+					</tr>
+					<tr>
+						<td class="nowrap">DB ドライバ</td>
+						<td>Oracle: <code>oracledb</code> (<strong>Thin モード</strong>) / PostgreSQL: <code>pg</code> / SQLite3 (開発用): <code>better-sqlite3</code> (ネイティブ依存あり) または組み込み <code>node:sqlite</code> ・ <code>bun:sqlite</code> (対応 Dialect / アダプタ経由)</td>
+						<td><code>node-oracledb</code> v6 以降の既定 Thin モードは純 JS で Oracle Instant Client 不要 (Oracle 12.1 以降前提)</td>
+					</tr>
+					<tr>
+						<td class="nowrap">ランタイム</td>
+						<td>本番: Node.js LTS (版を固定) / 開発・補助: Bun も併用可</td>
+						<td>開発に Bun を使う場合も、CI と本番相当検証は必ず本番と同じ Node.js LTS・本番 OS 上で実行する</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>3 DB 共存の設計ポイントと落とし穴</h1>
+		<p>Oracle・PostgreSQL・SQLite3 は SQL の方言やデータ型の挙動が大きく異なるため、クエリビルダだけに頼らず設計ルールを決めておく必要がある。</p>
+		<div class="tablewrap">
+			<table>
+				<thead>
+					<tr>
+						<th class="nowrap">違いが出る領域</th>
+						<th>具体的な差異の例</th>
+						<th>設計上の対策</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="nowrap">空文字と NULL</td>
+						<td>Oracle は空文字 <code>''</code> を <code>NULL</code> として扱うが、PostgreSQL / SQLite3 は別物</td>
+						<td>アプリ層で空文字の扱い (保存前に <code>NULL</code> 正規化する等) を規約で統一する</td>
+					</tr>
+					<tr>
+						<td class="nowrap">識別子の大小文字・長さ</td>
+						<td>Oracle は引用符なしの識別子を大文字、PostgreSQL は小文字に正規化する。Oracle 12.1 以前は識別子長 30 バイト制限あり (12.2 以降は 128 バイト)</td>
+						<td>テーブル名・列名は小文字スネークケースで統一し、対象 Oracle 版の識別子長制限と返却マッピングを Dialect / Repository 層で揃える</td>
+					</tr>
+					<tr>
+						<td class="nowrap">型 (真偽値・日時・数値)</td>
+						<td>Oracle 23ai 未満は <code>BOOLEAN</code> 列がなく <code>NUMBER(1)</code> 等を使用。SQLite3 は動的型付け</td>
+						<td>アプリ共通の TypeScript 型 (<code>Database</code> 定義) を正とし、論理型・日時・数値精度の差異は Dialect プラグインや Repository 変換層で吸収する</td>
+					</tr>
+					<tr>
+						<td class="nowrap">構文差 (ページング・UPSERT・ロック)</td>
+						<td><code>OFFSET ... FETCH</code> (Oracle 12.1 以降) vs <code>LIMIT / OFFSET</code>、<code>MERGE</code> vs <code>ON CONFLICT</code>、<code>FOR UPDATE</code> の有無</td>
+						<td>標準 CRUD・バインド変数 (<code>:1</code> / <code>$1</code> / <code>?</code>) はクエリビルダで吸収し、方言が出る複雑なクエリは <strong>Repository 層で DB 別に差し替えられる構造</strong>にする</td>
+					</tr>
+					<tr>
+						<td class="nowrap">開発 SQLite3 と本番 DB の差</td>
+						<td>SQLite3 では通った SQL や型が Oracle / PostgreSQL でエラーになる</td>
+						<td>SQLite3 はローカル高速開発・単体検証用と割り切り、<strong>CI・結合テストでは必ず本番対象の Oracle / PostgreSQL コンテナでも全テストを流す</strong></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div class="callout callout-important">
+			<p><strong><code>node-oracledb</code> の Thin モード前提と制約確認:</strong> Thick モードは Oracle Instant Client (ネイティブライブラリ) の閉域持ち込みが必要になり、Bun 環境でも動作不安定・クラッシュのリスクがある。対象 Oracle が 12c (12.1) 以降であること、および DB 接続に Kerberos 等の特殊認証・旧式暗号化が不要であることを確認のうえ、純 JS の Thin モードを前提にする。</p>
+		</div>
+	</section>
+
+	<section class="ch06" id="ch06">
+		<h1>実機検証で確認したい項目</h1>
+		<p>次のフェーズで Kysely と Knex.js の最終決定を行うため、最小 PoC で以下を実測する。</p>
+		<ol>
+			<li><strong>Kysely ＋ <code>kysely-oracledb</code> の動作検証:</strong> 対象となる Oracle バージョン (12c 以降、推奨 19c 以上) に対して、Thin モードで CRUD・JOIN・ページネーション・トランザクション・共通型との整合が問題なく動くか</li>
+			<li><strong>Knex.js ＋ <code>oracledb</code> / <code>pg</code> / SQLite3 の比較:</strong> 同じ画面 API を両方で書き、TypeScript の補完・保守性・コード量の差を評価する</li>
+			<li><strong>Node.js LTS と Bun でのドライバ互換性:</strong> <code>oracledb</code> (Thin モード)・<code>pg</code>、および開発用 SQLite3 ドライバ (<code>better-sqlite3</code> の閉域導入または <code>node:sqlite</code> / <code>bun:sqlite</code> アダプタ) が安定動作するか</li>
+			<li><strong>マイグレーションとテスト基盤:</strong> SQLite3 (ローカル) と PostgreSQL / Oracle (CI・検証環境) で同じテストスイートを回す構成の組み立てやすさ</li>
+		</ol>
+	</section>
+</div>
+
+<footer>
+	<a class="back-home" href="../../README.html" aria-label="README へ戻る">⌂</a>
+</footer>
+</body>
+</html>
