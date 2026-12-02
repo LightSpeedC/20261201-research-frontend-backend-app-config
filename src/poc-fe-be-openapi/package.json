@@ -1,0 +1,14 @@
+{
+	"name": "poc-fe-be-openapi",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev:be": "node sv-ap1/src/server-node.ts",
+		"dev:be:bun": "bun run sv-ap1/src/server-bun.ts",
+		"dev:fe": "npm --prefix dist-ap1 run dev",
+		"gen:api": "npm --prefix dist-ap1 run gen:api",
+		"build:fe": "npm --prefix dist-ap1 run build",
+		"verify": "node verify-poc.ts"
+	}
+}
