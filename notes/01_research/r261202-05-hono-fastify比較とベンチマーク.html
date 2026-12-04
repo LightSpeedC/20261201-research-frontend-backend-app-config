@@ -289,7 +289,7 @@ footer {
 	<div class="inner">
 		<h1>Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</h1>
 		<p class="lead">Node.js (v26.13.1) と Bun (1.4.4) 上での実測ベンチマーク、コード例、および従来の相対パス配布 (/prod・/test) とほぼ全部 POST 運用の引き継ぎ方をまとめる。</p>
-		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-04</p>
 	</div>
 </div>
 
@@ -310,7 +310,7 @@ footer {
 
 	<section class="ch01" id="ch01">
 		<h1>従来の運用構成と本資料の目的</h1>
-		<p><a href="r261202-04-fe-be比較とtomcat移行観点.html">FE・BE 比較と Tomcat 移行観点</a>で絞った <strong>Hono</strong> と <strong>Fastify</strong> について、実際の現場運用に即した形で比較・実測した。</p>
+		<p><a href="r261202-04-fe-be比較とtomcat移行観点.html">FE・BE 比較と Tomcat 移行観点</a>で絞った <strong>Hono</strong> と <strong>Fastify</strong> について、比較と実測の結果をまとめる。</p>
 		<ul>
 			<li><strong>通信スタイル:</strong> FE は <code>./index.html</code> ベースで、API は <code>../sv-api/...</code> へ <strong>POST (JSON-RPC 類似プロトコル)</strong> を送信。画像や Excel ダウンロード以外はほぼすべて POST</li>
 			<li><strong>環境分離と同一ビルド配布:</strong> <code>http://server/prod/dist-ap1/index.html</code>・<code>/prod/sv-ap1/...</code> と <code>/test/dist-ap1/index.html</code>・<code>/test/sv-ap1/...</code> のように環境プレフィックスで分け、Tomcat では同一の <code>dist-ap1.war</code>・<code>sv-ap1.war</code> を本番と試験へ配布していた</li>
@@ -448,7 +448,7 @@ footer {
 			<li><strong>実務上の余裕:</strong> 4 パターンすべてが 1 プロセスだけで <strong>4,000〜25,000 req/s・バイナリ 740〜925 MB/s</strong> を処理できており、DB クエリ (10〜50ms) が支配的な 2,000〜10,000 人規模の業務アプリでは、いずれを選んでも HTTP 層がボトルネックになる可能性は極めて低い。</li>
 		</ol>
 
-		<div class="callout callout-important">
+		<div class="callout callout-warning">
 			<p><strong>実測で見つかった Swagger 相対パスの挙動差とプロキシ配下の注意:</strong> <code>@fastify/swagger</code> に <code>servers: [{ url: './' }]</code> を渡すと、<code>/docs/json</code> 取得時に内部の URL パーサが <code>ERR_INVALID_URL</code> (HTTP 500) を返した。<code>@hono/zod-openapi</code> は相対 URL <code>'./'</code> をそのまま受け付けた。また、プレフィックス除去を行うリバースプロキシ配下で Swagger UI を公開する場合は、<code>/docs</code> の末尾スラッシュ有無による <code>./</code> の解決ズレや静的アセットパスを含めてプロキシ経由で実機確認する (あるいは本番環境では Swagger UI を公開せず試験・開発環境のみ有効にする)。</p>
 		</div>
 	</section>

@@ -2,7 +2,7 @@
 
 Node.js (v26.13.1) と Bun (1.4.4) 上での実測ベンチマーク、コード例、および従来の相対パス配布 (/prod・/test) とほぼ全部 POST 運用の引き継ぎ方をまとめる。
 
-> 📅 作成: 2026-12-02 / 更新: 2026-12-02
+> 📅 作成: 2026-12-02 / 更新: 2026-12-04
 
 [⌂](../../README.md)
 
@@ -17,7 +17,7 @@ Node.js (v26.13.1) と Bun (1.4.4) 上での実測ベンチマーク、コード
 
 ## 1. 従来の運用構成と本資料の目的
 
-[FE・BE 比較と Tomcat 移行観点](r261202-04-fe-be比較とtomcat移行観点.md)で絞った **Hono** と **Fastify** について、実際の現場運用に即した形で比較・実測した。
+[FE・BE 比較と Tomcat 移行観点](r261202-04-fe-be比較とtomcat移行観点.md)で絞った **Hono** と **Fastify** について、比較と実測の結果をまとめる。
 
 - **通信スタイル:** FE は `./index.html` ベースで、API は `../sv-api/...` へ **POST (JSON-RPC 類似プロトコル)** を送信。画像や Excel ダウンロード以外はほぼすべて POST
 - **環境分離と同一ビルド配布:** `http://server/prod/dist-ap1/index.html`・`/prod/sv-ap1/...` と `/test/dist-ap1/index.html`・`/test/sv-ap1/...` のように環境プレフィックスで分け、Tomcat では同一の `dist-ap1.war`・`sv-ap1.war` を本番と試験へ配布していた
@@ -54,7 +54,7 @@ Node.js (v26.13.1) と Bun (1.4.4) 上での実測ベンチマーク、コード
 2. **100 件 JSON で Hono が Fastify を逆転した理由:** `fastify-type-provider-zod` の `serializerCompiler` は、レスポンスの 100 件すべての要素に対して毎回実行時 Zod 検証を行ってからシリアライズするためコストが乗る (一方、不要フィールドを自動除去できる安全性がある)。Hono (`@hono/zod-openapi`) はレスポンス側を型チェックのみとし実行時は直接 `JSON.stringify` する。Fastify 本来の高速シリアライズ (`fast-json-stringify`) を活かすなら TypeBox / JSON Schema を使う構成になる。
 3. **実務上の余裕:** 4 パターンすべてが 1 プロセスだけで **4,000〜25,000 req/s・バイナリ 740〜925 MB/s** を処理できており、DB クエリ (10〜50ms) が支配的な 2,000〜10,000 人規模の業務アプリでは、いずれを選んでも HTTP 層がボトルネックになる可能性は極めて低い。
 
-> [!IMPORTANT]
+> [!WARNING]
 > **実測で見つかった Swagger 相対パスの挙動差とプロキシ配下の注意:** `@fastify/swagger` に `servers: [{ url: './' }]` を渡すと、`/docs/json` 取得時に内部の URL パーサが `ERR_INVALID_URL` (HTTP 500) を返した。`@hono/zod-openapi` は相対 URL `'./'` をそのまま受け付けた。また、プレフィックス除去を行うリバースプロキシ配下で Swagger UI を公開する場合は、`/docs` の末尾スラッシュ有無による `./` の解決ズレや静的アセットパスを含めてプロキシ経由で実機確認する (あるいは本番環境では Swagger UI を公開せず試験・開発環境のみ有効にする)。
 
 ## 3. 実装コード例比較 (POST ＋ Excel GET ＋ Swagger)

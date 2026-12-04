@@ -306,7 +306,7 @@ footer {
 	<div class="inner">
 		<h1>FE・BE 比較と Java / Tomcat / Swagger からの移行観点</h1>
 		<p class="lead">チームのスキル構成 (TS＋React 2016〜・react-bootstrap・Java/Tomcat/Swagger 経験) と HMR 開発要件を踏まえ、FE・BE 候補と Tomcat からの移行ポイントを整理する。</p>
-		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-04</p>
 	</div>
 </div>
 
@@ -316,7 +316,7 @@ footer {
 	<div class="toc">
 		<h2>目次</h2>
 		<ol>
-			<li class="ch01"><a href="#ch01">追加されたチーム前提と移行背景</a></li>
+			<li class="ch01"><a href="#ch01">チーム前提と移行背景</a></li>
 			<li class="ch02"><a href="#ch02">FE フレームワークと UI ライブラリの比較</a></li>
 			<li class="ch03"><a href="#ch03">BE フレームワーク比較と OpenAPI 中心設計</a></li>
 			<li class="ch04"><a href="#ch04">Hono vs Fastify の詳細比較</a></li>
@@ -326,8 +326,8 @@ footer {
 	</div>
 
 	<section class="ch01" id="ch01">
-		<h1>追加されたチーム前提と移行背景</h1>
-		<p><a href="r261202-03-oracle-pg-sqlite対応orm選定.html">Oracle・PostgreSQL・SQLite3 対応 ORM 選定</a>までに固まった条件 (閉域・複数拠点・同時利用者 2,000〜10,000 人・SSR 不要・3 DB 切替・SQL 経験者多数) に加え、チームと開発環境の前提が明確になった。</p>
+		<h1>チーム前提と移行背景</h1>
+		<p><a href="r261202-03-oracle-pg-sqlite対応orm選定.html">Oracle・PostgreSQL・SQLite3 対応 ORM 選定</a>までに固まった条件 (閉域・複数拠点・同時利用者 2,000〜10,000 人・SSR 不要・3 DB 切替・SQL 経験者多数) に加え、チームと開発環境の前提は次のとおり。</p>
 		<ul>
 			<li><strong>FE 経験:</strong> TypeScript ＋ React 経験者 (2016 年〜) が多く、過去は <code>react-bootstrap</code> を使用していた</li>
 			<li><strong>他 FE 枠への温度感:</strong> Angular 経験者は Angular を嫌っている。Vue は経験者が少ない</li>
@@ -566,7 +566,7 @@ footer {
 				</tbody>
 			</table>
 		</div>
-		<div class="callout callout-important">
+		<div class="callout callout-tip">
 			<p><strong>BE の開発時リロードと HMR:</strong> FE (Vite) はブラウザの状態を保ったまま反映する HMR だが、BE 側はファイル保存で自動再起動する <code>tsx watch</code> / <code>node --watch</code> / <code>bun --watch</code> を使う。Vite の開発プロキシ (<code>server.proxy</code>) で <code>/api</code> を BE へ転送すれば、ローカルでも本番と同じ同一オリジン構成で快適に開発できる。</p>
 		</div>
 	</section>

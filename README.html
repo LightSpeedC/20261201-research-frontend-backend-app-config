@@ -103,9 +103,6 @@ footer a.back-home {
 	border: 1px solid var(--line, #d9dfe8);
 	border-radius: 8px;
 }
-.intro p {
-	margin: 0;
-}
 .toc {
 	margin: 26px 0 30px;
 	padding: 18px 22px;
@@ -163,19 +160,54 @@ footer a.back-home {
 	--soft: hsl(280, 28%, 95%);
 }
 .ch02 {
-	--accent: hsl(186.7, 78%, 25%);
-	--accent2: hsl(186.7, 58%, 55%);
-	--soft: hsl(186.7, 28%, 95%);
+	--accent: hsl(224, 78%, 25%);
+	--accent2: hsl(224, 58%, 55%);
+	--soft: hsl(224, 28%, 95%);
 }
 .ch03 {
-	--accent: hsl(93.3, 78%, 25%);
-	--accent2: hsl(93.3, 58%, 55%);
-	--soft: hsl(93.3, 28%, 95%);
+	--accent: hsl(168, 78%, 25%);
+	--accent2: hsl(168, 58%, 55%);
+	--soft: hsl(168, 28%, 95%);
 }
 .ch04 {
+	--accent: hsl(112, 78%, 25%);
+	--accent2: hsl(112, 58%, 55%);
+	--soft: hsl(112, 28%, 95%);
+}
+.ch05 {
+	--accent: hsl(56, 78%, 25%);
+	--accent2: hsl(56, 58%, 55%);
+	--soft: hsl(56, 28%, 95%);
+}
+.ch06 {
 	--accent: hsl(0, 78%, 25%);
 	--accent2: hsl(0, 58%, 55%);
 	--soft: hsl(0, 28%, 95%);
+}
+.minibar {
+	margin: 34px 0 0;
+	padding: 12px 20px;
+	border-radius: 8px;
+	background: #12224d;
+	background: linear-gradient(135deg, var(--navy1, #12224d), var(--navy2, #2f5fbf));
+	color: #ffffff;
+	font-size: 1.3em;
+	font-weight: 700;
+}
+.intro h2 {
+	margin: 22px 0 12px;
+	padding: 6px 12px;
+	font-size: 1.2em;
+	border-left: 5px solid var(--navy1, #12224d);
+	background: #f2f5fb;
+	background: linear-gradient(90deg, var(--soft, #f2f5fb), #ffffff);
+	color: var(--navy1, #12224d);
+}
+.intro h2:first-child {
+	margin-top: 0;
+}
+.intro p {
+	margin: 0 0 10px;
 }
 section {
 	margin: 34px 0;
@@ -264,7 +296,7 @@ footer {
 	<div class="inner">
 		<h1>FE・BE アプリ構成の研究</h1>
 		<p class="lead">フロントエンド (FE) とバックエンド (BE) を備える Web アプリケーションの構成パターン・技術選定・運用設計を整理・比較する研究リポジトリです。</p>
-		<p class="date">📅 作成: 2026-12-01 / 更新: 2026-12-02</p>
+		<p class="date">📅 作成: 2026-12-01 / 更新: 2026-12-04</p>
 	</div>
 </div>
 
@@ -273,42 +305,16 @@ footer {
 
 	<div class="intro">
 		<p>本リポジトリでは、フロントエンドとバックエンドを組み合わせたアプリケーションの構成について、代表的な設計パターン、責務分割、通信・認証方式、開発・ビルド・デプロイ構成を比較し、選定基準を資料としてまとめます。</p>
-	</div>
 
-	<div class="toc">
-		<h2>目次</h2>
-		<ol>
-			<li class="ch01"><a href="#ch01">研究の目的と対象</a></li>
-			<li class="ch02"><a href="#ch02">調査資料 (01_research)</a></li>
-			<li class="ch03"><a href="#ch03">主な検討観点</a></li>
-			<li class="ch04"><a href="#ch04">リポジトリ構成</a></li>
-		</ol>
-	</div>
-
-	<section class="ch01" id="ch01">
-		<h1>研究の目的と対象</h1>
+		<h2>研究の目的と対象</h2>
 		<p>Web アプリケーションのフロントエンドとバックエンドは、モノリス・BFF・SPA＋API・フルスタックフレームワークなど多様な構成が選択できます。それぞれの長所・短所と適用条件を明確にし、用途に応じた妥当な構成を判断できるようにすることを目的とします。</p>
 		<ul>
 			<li>小規模〜大規模の実務アプリを想定した現実的な構成の比較</li>
 			<li>ローカル開発・テスト・ビルド・配布までを通した運用性の評価</li>
 			<li>フレームワーク・ランタイム・DB の組み合わせによるトレードオフの整理</li>
 		</ul>
-	</section>
 
-	<section class="ch02" id="ch02">
-		<h1>調査資料 (01_research)</h1>
-		<ul>
-			<li><a href="notes/01_research/r261202-01-fe-be-db選定の観点と進め方.html">Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</a> — 前提条件・全体アーキテクチャ候補・レイヤ別の確認観点・進め方の整理</li>
-			<li><a href="notes/01_research/r261202-02-閉域業務アプリ向け構成候補.html">閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</a> — 同時利用者 2,000〜10,000 人・SSR 不要・外部ネット遮断 (複数拠点プライベート網あり) の条件での選択肢比較と推奨案</li>
-			<li><a href="notes/01_research/r261202-03-oracle-pg-sqlite対応orm選定.html">Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</a> — 本番 Oracle / PostgreSQL・開発 SQLite3 切替と SQL 経験者中心の体制に向けた Kysely / Knex.js 絞り込みと 3 DB 共存の注意点</li>
-			<li><a href="notes/01_research/r261202-04-fe-be比較とtomcat移行観点.html">FE・BE 比較と Java / Tomcat / Swagger からの移行観点</a> — TS＋React 2016〜・HMR 開発・Java/Tomcat/Swagger 背景を踏まえた FE (React＋Vite・UI) / BE (Hono・Fastify) 比較と移行時の注意点</li>
-			<li><a href="notes/01_research/r261202-05-hono-fastify比較とベンチマーク.html">Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</a> — Node.js / Bun 実測ベンチマーク、POST＋Excel GET＋Swagger コード例、/prod・/test 同一配布の設計</li>
-			<li><a href="notes/01_research/r261202-06-fe-be-openapi連携poc検証.html">FE・BE 連携最小 PoC 検証 (Vite base:'./' ＋ HashRouter ＋ OpenAPI)</a> — Hono (sv-ap1) と React 19＋Vite (dist-ap1) での OpenAPI 型生成・/prod と /test 同一ビルド相対パス配布の実測検証</li>
-		</ul>
-	</section>
-
-	<section class="ch03" id="ch03">
-		<h1>主な検討観点</h1>
+		<h2>主な検討観点</h2>
 		<div class="tablewrap">
 			<table>
 				<thead>
@@ -341,11 +347,8 @@ footer {
 				</tbody>
 			</table>
 		</div>
-	</section>
-
-	<section class="ch04" id="ch04">
-		<h1>リポジトリ構成</h1>
-		<p>現在リポジトリに置いている主なファイル・フォルダは次のとおりです。</p>
+		<h2>リポジトリ構成</h2>
+		<p>リポジトリに置いている主なファイル・フォルダは次のとおりです。</p>
 		<div class="tablewrap">
 			<table>
 				<thead>
@@ -386,6 +389,50 @@ footer {
 				</tbody>
 			</table>
 		</div>
+	</div>
+
+	<div class="toc">
+		<h2>目次</h2>
+		<ol>
+			<li class="ch01"><a href="#ch01">Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</a></li>
+			<li class="ch02"><a href="#ch02">閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</a></li>
+			<li class="ch03"><a href="#ch03">Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</a></li>
+			<li class="ch04"><a href="#ch04">FE・BE 比較と Java / Tomcat / Swagger からの移行観点</a></li>
+			<li class="ch05"><a href="#ch05">Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</a></li>
+			<li class="ch06"><a href="#ch06">FE・BE 連携最小 PoC 検証</a></li>
+		</ol>
+	</div>
+
+	<div class="minibar">調査資料 (01_research)</div>
+
+	<section class="ch01" id="ch01">
+		<h1>Node.js / Bun 系 FE・BE・DB 選定の観点と進め方</h1>
+		<p><a href="notes/01_research/r261202-01-fe-be-db選定の観点と進め方.html">資料を開く</a> — 前提条件・全体アーキテクチャ候補・レイヤ別の確認観点・進め方の整理</p>
+	</section>
+
+	<section class="ch02" id="ch02">
+		<h1>閉域・複数拠点向け業務アプリの FE・BE・ORM 構成候補</h1>
+		<p><a href="notes/01_research/r261202-02-閉域業務アプリ向け構成候補.html">資料を開く</a> — 同時利用者 2,000〜10,000 人・SSR 不要・外部ネット遮断 (複数拠点プライベート網あり) の条件での選択肢比較と推奨案</p>
+	</section>
+
+	<section class="ch03" id="ch03">
+		<h1>Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</h1>
+		<p><a href="notes/01_research/r261202-03-oracle-pg-sqlite対応orm選定.html">資料を開く</a> — 本番 Oracle / PostgreSQL・開発 SQLite3 切替と SQL 経験者中心の体制に向けた Kysely / Knex.js 絞り込みと 3 DB 共存の注意点</p>
+	</section>
+
+	<section class="ch04" id="ch04">
+		<h1>FE・BE 比較と Java / Tomcat / Swagger からの移行観点</h1>
+		<p><a href="notes/01_research/r261202-04-fe-be比較とtomcat移行観点.html">資料を開く</a> — TS＋React 2016〜・HMR 開発・Java/Tomcat/Swagger 背景を踏まえた FE (React＋Vite・UI) / BE (Hono・Fastify) 比較と移行時の注意点</p>
+	</section>
+
+	<section class="ch05" id="ch05">
+		<h1>Hono vs Fastify 比較・実測ベンチマークと従来運用の引き継ぎ設計</h1>
+		<p><a href="notes/01_research/r261202-05-hono-fastify比較とベンチマーク.html">資料を開く</a> — Node.js / Bun 実測ベンチマーク、POST＋Excel GET＋Swagger コード例、/prod・/test 同一配布の設計</p>
+	</section>
+
+	<section class="ch06" id="ch06">
+		<h1>FE・BE 連携最小 PoC 検証 (Vite base:'./' ＋ HashRouter ＋ OpenAPI)</h1>
+		<p><a href="notes/01_research/r261202-06-fe-be-openapi連携poc検証.html">資料を開く</a> — Hono (sv-ap1) と React 19＋Vite (dist-ap1) での OpenAPI 型生成・/prod と /test 同一ビルド相対パス配布の実測検証</p>
 	</section>
 </div>
 

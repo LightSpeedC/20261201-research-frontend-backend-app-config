@@ -306,7 +306,7 @@ footer {
 	<div class="inner">
 		<h1>Oracle・PostgreSQL・SQLite3 対応 ORM / クエリビルダ選定</h1>
 		<p class="lead">本番 DB として Oracle / PostgreSQL、開発用として SQLite3 を選べるようにしつつ、SQL を書けるメンバーが多い体制に合う ORM・クエリビルダを絞り込む。</p>
-		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+		<p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-04</p>
 	</div>
 </div>
 
@@ -316,7 +316,7 @@ footer {
 	<div class="toc">
 		<h2>目次</h2>
 		<ol>
-			<li class="ch01"><a href="#ch01">追加された前提条件と経緯</a></li>
+			<li class="ch01"><a href="#ch01">前提条件</a></li>
 			<li class="ch02"><a href="#ch02">候補から外れる主要 ORM</a></li>
 			<li class="ch03"><a href="#ch03">残る ORM・クエリビルダ候補の比較</a></li>
 			<li class="ch04"><a href="#ch04">絞り込みの結論と更新された構成案</a></li>
@@ -326,13 +326,12 @@ footer {
 	</div>
 
 	<section class="ch01" id="ch01">
-		<h1>追加された前提条件と経緯</h1>
-		<p><a href="r261202-02-閉域業務アプリ向け構成候補.html">閉域・複数拠点向け業務アプリの構成候補</a>では PostgreSQL を主軸に Drizzle ORM / Kysely を挙げたが、さらに次の 2 条件が確定した。</p>
+		<h1>前提条件</h1>
+		<p><a href="r261202-02-閉域業務アプリ向け構成候補.html">閉域・複数拠点向け業務アプリの構成候補</a>では PostgreSQL を主軸に Drizzle ORM / Kysely を挙げた。本資料はこれに次の 2 条件を加えて、ORM / クエリビルダと DB 層を絞り込む。</p>
 		<ul>
 			<li><strong>DB の選択要件:</strong> 本番で <strong>Oracle</strong> または <strong>PostgreSQL</strong> を選択でき、さらに少人数の開発環境では <strong>SQLite3</strong> も選べる構成にしたい</li>
 			<li><strong>チームのスキル特性:</strong> <strong>SQL を直接書けるメンバーが多い</strong></li>
 		</ul>
-		<p>検討の経緯を残すため、前資料を上書きせず本資料で ORM / クエリビルダと DB 層を再絞り込みする。</p>
 	</section>
 
 	<section class="ch02" id="ch02">

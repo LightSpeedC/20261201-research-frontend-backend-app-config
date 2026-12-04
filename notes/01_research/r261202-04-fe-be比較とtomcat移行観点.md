@@ -2,22 +2,22 @@
 
 チームのスキル構成 (TS＋React 2016〜・react-bootstrap・Java/Tomcat/Swagger 経験) と HMR 開発要件を踏まえ、FE・BE 候補と Tomcat からの移行ポイントを整理する。
 
-> 📅 作成: 2026-12-02 / 更新: 2026-12-02
+> 📅 作成: 2026-12-02 / 更新: 2026-12-04
 
 [⌂](../../README.md)
 
 ## 目次
 
-1. [追加されたチーム前提と移行背景](#1-追加されたチーム前提と移行背景)
+1. [チーム前提と移行背景](#1-チーム前提と移行背景)
 2. [FE フレームワークと UI ライブラリの比較](#2-fe-フレームワークと-ui-ライブラリの比較)
 3. [BE フレームワーク比較と OpenAPI 中心設計](#3-be-フレームワーク比較と-openapi-中心設計)
 4. [Hono vs Fastify の詳細比較](#4-hono-vs-fastify-の詳細比較)
 5. [Tomcat (Java) からの移行で押さえるべき違い](#5-tomcat-java-からの移行で押さえるべき違い)
 6. [現時点の推奨スタックと次の検証テーマ](#6-現時点の推奨スタックと次の検証テーマ)
 
-## 1. 追加されたチーム前提と移行背景
+## 1. チーム前提と移行背景
 
-[Oracle・PostgreSQL・SQLite3 対応 ORM 選定](r261202-03-oracle-pg-sqlite対応orm選定.md)までに固まった条件 (閉域・複数拠点・同時利用者 2,000〜10,000 人・SSR 不要・3 DB 切替・SQL 経験者多数) に加え、チームと開発環境の前提が明確になった。
+[Oracle・PostgreSQL・SQLite3 対応 ORM 選定](r261202-03-oracle-pg-sqlite対応orm選定.md)までに固まった条件 (閉域・複数拠点・同時利用者 2,000〜10,000 人・SSR 不要・3 DB 切替・SQL 経験者多数) に加え、チームと開発環境の前提は次のとおり。
 
 - **FE 経験:** TypeScript ＋ React 経験者 (2016 年〜) が多く、過去は `react-bootstrap` を使用していた
 - **他 FE 枠への温度感:** Angular 経験者は Angular を嫌っている。Vue は経験者が少ない
@@ -93,7 +93,7 @@ Java / Tomcat 経験者が Node.js / Bun BE へ切り替える際、アーキテ
 | DB 接続プール | 1 JVM 内で HikariCP 等を共有 | プロセスごとに `pg.Pool` / `oracledb.createPool` を持つ。**「プロセス数 × プール上限」** が DB の最大接続数を超えないよう設計する (PostgreSQL では PgBouncer も有効) |
 | 金額・高精度数値 | `BigDecimal` や 64bit `long` で精度を厳密に保持 | JS の `number` は倍精度浮動小数点のため、Oracle `NUMBER` の金額計算や 16 桁超 ID で丸め誤差・桁落ちが起きる。文字列受け渡しや `decimal.js` 等の利用ルールを最初に決める |
 
-> [!IMPORTANT]
+> [!TIP]
 > **BE の開発時リロードと HMR:** FE (Vite) はブラウザの状態を保ったまま反映する HMR だが、BE 側はファイル保存で自動再起動する `tsx watch` / `node --watch` / `bun --watch` を使う。Vite の開発プロキシ (`server.proxy`) で `/api` を BE へ転送すれば、ローカルでも本番と同じ同一オリジン構成で快適に開発できる。
 
 ## 6. 現時点の推奨スタックと次の検証テーマ
